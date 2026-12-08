@@ -359,6 +359,24 @@
       background: #5e1919; color: #ffdede; border: 1px solid #ff8a8a;
       padding: 12px; border-radius: 8px; margin-bottom: 14px; font-size: 0.88rem;
     }
+
+    /* Modalità Test Sviluppatore */
+    .test-bar {
+      background: #17281e; border: 1px solid #488c60; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .catalog-item {
+      background: #1b130e; border: 1px solid #4d3826; border-radius: 10px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .catalog-item-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
+    }
+    .catalog-actions {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;
+    }
+    .catalog-actions button { flex: 1; min-width: 120px; margin-top: 0; }
   </style>
 </head>
 <body>
@@ -394,6 +412,16 @@
       </div>
     </div>
 
+    <!-- BARRA MODALITÀ TEST SANDBOX -->
+    <div id="test-mode-bar" class="test-bar hidden">
+      <span id="test-mode-label" style="font-family:'Cinzel',serif; font-size:0.84rem; color:#9be3b3;">Sandbox Test</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button id="btn-test-solution" class="btn-outline btn-sm hidden" onclick="devRevealSolution()">Soluzione</button>
+        <button class="btn-outline btn-sm" onclick="devRestartCurrentTest()">Riavvia</button>
+        <button class="btn-green btn-sm" onclick="openDevCatalog()">← Catalogo</button>
+      </div>
+    </div>
+
     <!-- 1. SCHERMATA HOME -->
     <div id="view-home">
       <div style="text-align:center; margin: 14px 0 22px;">
@@ -418,6 +446,37 @@
           <input id="rejoin-admin-room" type="text" placeholder="Codice Stanza" maxlength="6" style="margin:0; text-transform:uppercase;" />
           <button class="btn-crimson" style="margin:0; width:auto; white-space:nowrap;" onclick="rejoinAsAdmin()">Rientra Regia</button>
         </div>
+      </div>
+
+      <!-- ACCESSO MODALITÀ TEST (visibile solo allo sviluppatore) -->
+      <div id="dev-home-entry" class="hidden" style="margin-top: 14px;">
+        <div class="divider">Area Sviluppatore</div>
+        <div class="card" style="border-style: dashed; border-color: #488c60;">
+          <h3 style="color:#8fd1a6; margin-bottom:6px;">Modalità Test (Sandbox)</h3>
+          <p style="font-size:0.84rem; color:#cbbba0; margin-bottom:10px;">
+            Testa giochi ed enigmi del catalogo senza avviare una partita né scrivere su Firebase.
+          </p>
+          <button class="btn-green" onclick="openDevCatalog()">Apri Catalogo Giochi &amp; Enigmi</button>
+          <button id="btn-dev-lock" class="btn-outline btn-sm hidden" style="margin-top:10px; width:100%;" onclick="lockDevMode()">Nascondi pulsante Test su questo browser</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1B. CATALOGO TEST SVILUPPATORE -->
+    <div id="view-dev-catalog" class="hidden">
+      <div class="card" style="border-color: #488c60;">
+        <h2 style="color:#8fd1a6;">Catalogo Test Sviluppatore</h2>
+        <p style="font-size:0.86rem; color:#cbbba0; margin:6px 0 14px;">
+          Avvia qualsiasi gioco o enigma in sandbox locale (nessun dato inviato su Firebase).
+        </p>
+
+        <h3 style="font-size:0.98rem; margin: 10px 0 8px;">Giochi</h3>
+        <div id="dev-games-list"></div>
+
+        <h3 style="font-size:0.98rem; margin: 16px 0 8px;">Enigmi</h3>
+        <div id="dev-enigmas-list"></div>
+
+        <button class="btn-outline" style="margin-top:14px;" onclick="exitTestMode()">Torna alla Home</button>
       </div>
     </div>
 
@@ -507,7 +566,7 @@
       <div class="card">
         <h2 id="enigma-title">Enigma 1 — Il Sacchetto del Testamento</h2>
         <div id="enigma-timer" class="timer-box">01:30</div>
-        <div class="enigma-box">
+        <div id="enigma-body" class="enigma-box">
           <p style="font-style:italic; margin-bottom:8px;">Nello studio di Lord Montclair trovi un appunto cifrato del notaio Moreland:</p>
           <p>«Prima di morire, il Lord preparò un sacchetto di monete d'oro da dividere in parti uguali tra i servitori della tenuta.<br><br>
           Se avesse dato <strong>8 monete</strong> a ciascun servitore, nel sacchetto ne sarebbero avanzate <strong>15</strong>.<br>
@@ -529,7 +588,7 @@
     <!-- 8. TURNO DI GIOCO — FASE GIOCO (PUZZLE 7x6) -->
     <div id="view-game" class="hidden">
       <div class="card">
-        <h2>Gioco 1 — Il Mosaico della Tenuta</h2>
+        <h2 id="game-title">Gioco 1 — Il Mosaico della Tenuta</h2>
         <div id="game-timer" class="timer-box hidden"></div>
 
         <div id="puzzle-player-area" class="hidden">
@@ -730,7 +789,58 @@
         ability: "A fine gioco, se ha perso, può tentare di sedurre un personaggio maschio (30% di successo): se riesce, questi le cede il suo posto in classifica." }
     ];
 
-    const ENIGMA_1_ANSWER = "119";
+    // =========================================================
+    // ACCESSO MODALITÀ TEST SVILUPPATORE & CATALOGO
+    // =========================================================
+    // 1. In locale (file:// o localhost) il pulsante Test è attivo automaticamente.
+    // 2. Online (GitHub Pages), aprilo aggiungendo ?dev=IL_TUO_TOKEN all'URL:
+    //    il token viene salvato in localStorage e ripulito subito dalla barra indirizzi.
+    // 3. Per massima sicurezza (nessun segreto nel codice), crea su Firebase il nodo
+    //    devAuth/tokens/<IL_TUO_TOKEN>: true  e imposta DEV_FALLBACK_TOKEN = "".
+    const DEV_FALLBACK_TOKEN = "montclair-dev-1820";
+
+    const ENIGMA_CATALOG = [
+      {
+        id: "enigma_1",
+        turn: 1,
+        title: "Enigma 1 — Il Sacchetto del Testamento",
+        durationSec: 90,
+        inputType: "number",
+        inputMode: "numeric",
+        placeholder: "Inserisci il numero...",
+        answer: "119",
+        html: `<p style="font-style:italic; margin-bottom:8px;">Nello studio di Lord Montclair trovi un appunto cifrato del notaio Moreland:</p>
+          <p>«Prima di morire, il Lord preparò un sacchetto di monete d'oro da dividere in parti uguali tra i servitori della tenuta.<br><br>
+          Se avesse dato <strong>8 monete</strong> a ciascun servitore, nel sacchetto ne sarebbero avanzate <strong>15</strong>.<br>
+          Se invece avesse voluto darne <strong>11</strong> a ciascuno, gliene sarebbero mancate <strong>24</strong>.<br><br>
+          <strong>Quante monete ci sono esattamente nel sacchetto?</strong>»</p>`
+      }
+    ];
+
+    const GAME_CATALOG = [
+      {
+        id: "game_1",
+        turn: 1,
+        title: "Gioco 1 — Il Mosaico della Tenuta",
+        description: "Puzzle 7×6 (42 caselle) con 8 pezzi irregolari. Trascina dal perno dorato, tocca le estremità per ruotare.",
+        timed: false,
+        durationSec: null
+      }
+    ];
+
+    function getActiveEnigma() {
+      if (roomData?.enigmaId) {
+        return ENIGMA_CATALOG.find(e => e.id === roomData.enigmaId) || ENIGMA_CATALOG[0];
+      }
+      return ENIGMA_CATALOG[0];
+    }
+
+    function getActiveGame() {
+      if (roomData?.gameId) {
+        return GAME_CATALOG.find(g => g.id === roomData.gameId) || GAME_CATALOG[0];
+      }
+      return GAME_CATALOG[0];
+    }
 
     // STATO LOCALE
     let session = null;
@@ -738,6 +848,9 @@
     let inspectedCharId = null;
     let timerInterval = null;
     let puzzleInitializedForRound = null;
+    let devModeUnlocked = false;
+    let isTestMode = false;
+    let activeTestConfig = null;
 
     // =========================================================
     // UTILITÀ GENERALI & CODICI
@@ -788,11 +901,19 @@
     }
 
     function showView(viewId) {
-      ["view-home", "view-lobby", "view-intro", "view-characters", "view-notary",
+      ["view-home", "view-dev-catalog", "view-lobby", "view-intro", "view-characters", "view-notary",
        "view-prep", "view-enigma", "view-game", "view-results"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
       document.getElementById("top-bar").classList.toggle("hidden", viewId === "view-home");
+      document.getElementById("test-mode-bar").classList.toggle(
+        "hidden",
+        !(isTestMode && (viewId === "view-enigma" || viewId === "view-game"))
+      );
+      if (isTestMode) {
+        document.getElementById("player-hud").classList.add("hidden");
+        document.getElementById("admin-console").classList.add("hidden");
+      }
     }
 
     window.closeModal = function(id) { document.getElementById(id).classList.add("hidden"); };
@@ -803,6 +924,7 @@
     }
 
     window.leaveSession = function() {
+      if (isTestMode) { exitTestMode(); return; }
       localStorage.removeItem("montclair_session");
       location.reload();
     };
@@ -1222,8 +1344,25 @@
 
     function renderEnigma(players) {
       showView("view-enigma");
-      const endTs = roomData.enigmaEndTs || Date.now();
-      startCountdown("enigma-timer", endTs);
+      const enigma = getActiveEnigma();
+      document.getElementById("enigma-title").textContent = enigma.title;
+      document.getElementById("enigma-body").innerHTML = enigma.html;
+      const ansInput = document.getElementById("enigma-answer");
+      ansInput.type = enigma.inputType || "text";
+      ansInput.inputMode = enigma.inputMode || "text";
+      ansInput.placeholder = enigma.placeholder || "Inserisci la risposta...";
+
+      const timerEl = document.getElementById("enigma-timer");
+      const hasTimer = Boolean(roomData.enigmaEndTs);
+      if (hasTimer) {
+        timerEl.classList.remove("hidden");
+        startCountdown("enigma-timer", roomData.enigmaEndTs, () => {
+          if (isTestMode) renderEnigma(roomData.players);
+        });
+      } else {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        timerEl.classList.add("hidden");
+      }
 
       const area = document.getElementById("enigma-player-area");
       if (session.role !== "player" || !players[session.playerId]?.alive) {
@@ -1233,16 +1372,20 @@
       area.classList.remove("hidden");
       const me = players[session.playerId];
       const solved = roomData.enigmaSolved && roomData.enigmaSolved[session.playerId];
-      const expired = Date.now() >= endTs;
+      const expired = hasTimer && Date.now() >= roomData.enigmaEndTs;
 
       document.getElementById("enigma-input-group").classList.toggle("hidden", solved || expired);
       const fb = document.getElementById("enigma-feedback");
       if (solved) {
         fb.style.color = "#81c784";
-        fb.textContent = "Enigma risolto! Sei avanzato allo step successivo.";
+        fb.textContent = isTestMode
+          ? "Enigma risolto! (Modalità Test)"
+          : "Enigma risolto! Sei avanzato allo step successivo.";
       } else if (expired) {
         fb.style.color = "#e57373";
-        fb.textContent = "Tempo scaduto! Attendi che la Regia avvii il Gioco.";
+        fb.textContent = isTestMode
+          ? "Tempo scaduto! Usa «Riavvia» per riprovare."
+          : "Tempo scaduto! Attendi che la Regia avvii il Gioco.";
       }
 
       const btnCompass = document.getElementById("btn-toussaint-compass");
@@ -1250,16 +1393,23 @@
     }
 
     window.submitEnigmaAnswer = async function() {
-      if (Date.now() >= (roomData.enigmaEndTs || 0)) return alert("Tempo scaduto!");
-      const val = document.getElementById("enigma-answer").value.trim();
+      if (roomData.enigmaEndTs && Date.now() >= roomData.enigmaEndTs) return alert("Tempo scaduto!");
+      const enigma = getActiveEnigma();
+      const val = document.getElementById("enigma-answer").value.trim().toLowerCase();
+      const expected = String(enigma.answer).trim().toLowerCase();
       const fb = document.getElementById("enigma-feedback");
-      if (val === ENIGMA_1_ANSWER) {
+      if (val === expected) {
+        if (isTestMode) {
+          roomData.enigmaSolved = { ...(roomData.enigmaSolved || {}), [session.playerId]: true };
+          renderEnigma(roomData.players);
+          return;
+        }
         const me = roomData.players[session.playerId];
         await update(ref(db, `rooms/${session.roomCode}`), {
           [`enigmaSolved/${session.playerId}`]: true,
           [`players/${session.playerId}/enigmaStep`]: (me.enigmaStep || 0) + 1
         });
-        await addLog(`${me.name} ha risolto l'Enigma 1!`);
+        await addLog(`${me.name} ha risolto ${enigma.title}!`);
       } else {
         fb.style.color = "#ef9a9a";
         fb.textContent = "Risposta errata, riprova!";
@@ -1267,6 +1417,12 @@
     };
 
     window.useToussaintCompass = async function() {
+      if (isTestMode) {
+        roomData.enigmaSolved = { ...(roomData.enigmaSolved || {}), [session.playerId]: true };
+        roomData.players[session.playerId].abilityUses = 1;
+        renderEnigma(roomData.players);
+        return;
+      }
       const me = roomData.players[session.playerId];
       await update(ref(db, `rooms/${session.roomCode}`), {
         [`enigmaSolved/${session.playerId}`]: true,
@@ -1547,6 +1703,15 @@
       const timeMs = Date.now() - puzzleStartTs;
       if (completed) puzzleFinished = true;
 
+      if (isTestMode) {
+        if (completed) {
+          renderPuzzleDOM();
+          document.getElementById("puzzle-status").textContent =
+            `Mosaico completato in ${(timeMs / 1000).toFixed(1)}s! (Modalità Test)`;
+        }
+        return;
+      }
+
       await set(ref(db, `rooms/${session.roomCode}/gameScores/${session.playerId}`), {
         cells, completed, timeMs: completed ? timeMs : 9999999
       });
@@ -1558,6 +1723,8 @@
 
     function renderGame(players) {
       showView("view-game");
+      const game = getActiveGame();
+      document.getElementById("game-title").textContent = game.title;
       const timerEl = document.getElementById("game-timer");
       if (roomData.gameEndTs) {
         timerEl.classList.remove("hidden");
@@ -1963,10 +2130,179 @@
     };
 
     // =========================================================
+    // MODALITÀ TEST SVILUPPATORE (TOKEN & CATALOGO SANDBOX)
+    // =========================================================
+    function isLocalDevOrigin() {
+      return location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    }
+
+    async function verifyDevToken(token) {
+      if (!token) return false;
+      if (DEV_FALLBACK_TOKEN && token === DEV_FALLBACK_TOKEN) return true;
+      if (db && /^[a-zA-Z0-9_-]{4,64}$/.test(token)) {
+        try {
+          const snap = await get(ref(db, `devAuth/tokens/${token}`));
+          if (snap.exists() && snap.val() === true) return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    async function checkDevAccess() {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = (params.get("dev") || "").trim();
+      if (params.has("dev")) {
+        params.delete("dev");
+        const cleanQuery = params.toString();
+        const cleanUrl = window.location.pathname + (cleanQuery ? "?" + cleanQuery : "") + window.location.hash;
+        try { window.history.replaceState({}, document.title, cleanUrl); } catch (e) {}
+      }
+
+      const savedToken = (localStorage.getItem("montclair_dev_token") || "").trim();
+      const candidate = urlToken || savedToken;
+      const tokenValid = await verifyDevToken(candidate);
+
+      if (tokenValid) {
+        localStorage.setItem("montclair_dev_token", candidate);
+      } else if (urlToken || savedToken) {
+        localStorage.removeItem("montclair_dev_token");
+      }
+
+      devModeUnlocked = isLocalDevOrigin() || tokenValid;
+      document.getElementById("dev-home-entry").classList.toggle("hidden", !devModeUnlocked);
+      document.getElementById("btn-dev-lock").classList.toggle("hidden", !tokenValid);
+      return Boolean(urlToken && tokenValid);
+    }
+
+    window.lockDevMode = function() {
+      localStorage.removeItem("montclair_dev_token");
+      if (isLocalDevOrigin()) {
+        document.getElementById("dev-home-entry").classList.add("hidden");
+        devModeUnlocked = false;
+        return;
+      }
+      devModeUnlocked = false;
+      document.getElementById("dev-home-entry").classList.add("hidden");
+    };
+
+    window.openDevCatalog = function() {
+      if (!devModeUnlocked) return;
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      isTestMode = true;
+      activeTestConfig = null;
+      document.getElementById("session-info").textContent = "Modalità Test (Sandbox)";
+
+      document.getElementById("dev-games-list").innerHTML = GAME_CATALOG.map(g => `
+        <div class="catalog-item">
+          <div class="catalog-item-head">
+            <strong style="color:var(--gold); font-family:'Cinzel',serif; font-size:0.9rem;">${g.title}</strong>
+            <span class="status-pill ${g.timed ? 'pill-wait' : 'pill-ready'}">${g.timed ? `${g.durationSec}s` : 'Senza timer'}</span>
+          </div>
+          <p style="font-size:0.84rem; color:#cbbba0;">${g.description}</p>
+          <div class="catalog-actions">
+            <button class="btn-gold btn-sm" onclick="testStartGame('${g.id}', false)">Avvia Test</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("dev-enigmas-list").innerHTML = ENIGMA_CATALOG.map(e => `
+        <div class="catalog-item">
+          <div class="catalog-item-head">
+            <strong style="color:var(--gold); font-family:'Cinzel',serif; font-size:0.9rem;">${e.title}</strong>
+            <span class="status-pill pill-wait">${e.durationSec}s • Risp: ${e.answer}</span>
+          </div>
+          <div class="catalog-actions">
+            <button class="btn-gold btn-sm" onclick="testStartEnigma('${e.id}', true)">Test (${e.durationSec}s)</button>
+            <button class="btn-outline btn-sm" onclick="testStartEnigma('${e.id}', false)">Test senza Timer</button>
+          </div>
+        </div>
+      `).join("");
+
+      showView("view-dev-catalog");
+    };
+
+    window.testStartGame = function(gameId, timed = false) {
+      if (!devModeUnlocked) return;
+      const game = GAME_CATALOG.find(g => g.id === gameId) || GAME_CATALOG[0];
+      const now = Date.now();
+      isTestMode = true;
+      activeTestConfig = { kind: "game", id: game.id, timed };
+      session = { roomCode: "TEST", role: "player", playerId: "dev_player", name: "Sviluppatore" };
+      roomData = {
+        phase: "game",
+        turn: game.turn || 1,
+        gameId: game.id,
+        gameStartTs: now,
+        gameEndTs: timed && game.durationSec ? now + game.durationSec * 1000 : null,
+        players: {
+          dev_player: { name: "Sviluppatore", characterId: "p1", alive: true, online: true, enigmaStep: 0, code: "123AB", revealedIndices: [], abilityUses: 0 }
+        }
+      };
+      puzzleInitializedForRound = null;
+      document.getElementById("session-info").textContent = `Test: ${game.title}`;
+      document.getElementById("test-mode-label").textContent = `Sandbox • ${game.title}`;
+      document.getElementById("btn-test-solution").classList.add("hidden");
+      renderGame(roomData.players);
+    };
+
+    window.testStartEnigma = function(enigmaId, timed = true) {
+      if (!devModeUnlocked) return;
+      const enigma = ENIGMA_CATALOG.find(e => e.id === enigmaId) || ENIGMA_CATALOG[0];
+      const now = Date.now();
+      isTestMode = true;
+      activeTestConfig = { kind: "enigma", id: enigma.id, timed };
+      session = { roomCode: "TEST", role: "player", playerId: "dev_player", name: "Sviluppatore" };
+      roomData = {
+        phase: "enigma",
+        turn: enigma.turn || 1,
+        enigmaId: enigma.id,
+        enigmaEndTs: timed ? now + (enigma.durationSec || 90) * 1000 : null,
+        enigmaSolved: {},
+        players: {
+          dev_player: { name: "Sviluppatore", characterId: "p7", alive: true, online: true, enigmaStep: 0, code: "123AB", revealedIndices: [], abilityUses: 0 }
+        }
+      };
+      document.getElementById("enigma-answer").value = "";
+      document.getElementById("enigma-feedback").textContent = "";
+      document.getElementById("session-info").textContent = `Test: ${enigma.title}`;
+      document.getElementById("test-mode-label").textContent = `Sandbox • ${enigma.title}`;
+      document.getElementById("btn-test-solution").classList.remove("hidden");
+      renderEnigma(roomData.players);
+    };
+
+    window.devRevealSolution = function() {
+      if (!isTestMode) return;
+      const enigma = getActiveEnigma();
+      const fb = document.getElementById("enigma-feedback");
+      fb.style.color = "var(--gold)";
+      fb.textContent = `Soluzione attesa: ${enigma.answer}`;
+    };
+
+    window.devRestartCurrentTest = function() {
+      if (!isTestMode || !activeTestConfig) return;
+      if (activeTestConfig.kind === "game") {
+        testStartGame(activeTestConfig.id, activeTestConfig.timed);
+      } else if (activeTestConfig.kind === "enigma") {
+        testStartEnigma(activeTestConfig.id, activeTestConfig.timed);
+      }
+    };
+
+    window.exitTestMode = function() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      isTestMode = false;
+      activeTestConfig = null;
+      session = null;
+      roomData = null;
+      puzzleInitializedForRound = null;
+      showView("view-home");
+    };
+
+    // =========================================================
     // AUTO-RICONNESSIONE
     // =========================================================
     (async function init() {
-      if (!db) { showView("view-home"); return; }
+      const unlockedViaUrl = await checkDevAccess();
+      if (!db || unlockedViaUrl) { showView("view-home"); return; }
       const saved = localStorage.getItem("montclair_session");
       if (saved) {
         try {
