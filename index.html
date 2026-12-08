@@ -247,11 +247,15 @@
       background: #1a120c; padding: 8px; border-radius: 8px; border: 1px solid #4d3826;
     }
     .puzzle-board-wrap {
-      display: flex; justify-content: center; margin-bottom: 14px;
+      width: 100%;
+      display: flex; justify-content: center; align-items: center;
+      margin-bottom: 14px;
       touch-action: none; user-select: none;
     }
     #puzzle-board {
       position: relative;
+      box-sizing: content-box;
+      flex-shrink: 0;
       background: #140d08;
       border: 3px solid var(--gold);
       border-radius: 6px;
@@ -526,7 +530,7 @@
     <div id="view-game" class="hidden">
       <div class="card">
         <h2>Gioco 1 — Il Mosaico della Tenuta</h2>
-        <div id="game-timer" class="timer-box">02:30</div>
+        <div id="game-timer" class="timer-box hidden"></div>
 
         <div id="puzzle-player-area" class="hidden">
           <div class="puzzle-help">
@@ -933,6 +937,10 @@
       if (session.role === "admin" && inGamePhases) renderAdminConsole(players, playerIds);
 
       // Gestione viste per fase
+      if (phase !== "enigma" && phase !== "game" && timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
       if (phase === "lobby") renderLobby(players, playerIds);
       else if (phase === "intro") renderIntro(players, playerIds);
       else if (phase === "char_preview" || phase === "char_select") renderCharacters(players, playerIds);
@@ -1294,9 +1302,15 @@
       return cells.map(([r, c]) => [c, -r]);
     }
 
+    function computePuzzleCellSize() {
+      const wrap = document.querySelector(".puzzle-board-wrap");
+      const wrapW = wrap && wrap.clientWidth > 0 ? wrap.clientWidth : Math.min(window.innerWidth - 68, 520);
+      const maxInnerW = Math.min(wrapW - 8, 460);
+      return Math.max(24, Math.floor(maxInnerW / BOARD_COLS));
+    }
+
     function initPuzzle() {
-      const containerW = Math.min(window.innerWidth - 56, 460);
-      cellSize = Math.floor(containerW / BOARD_COLS);
+      cellSize = computePuzzleCellSize();
       puzzleFinished = false;
       puzzleStartTs = roomData.gameStartTs || Date.now();
 
@@ -1309,6 +1323,16 @@
       });
       renderPuzzleDOM();
     }
+
+    window.addEventListener("resize", () => {
+      if (puzzleState.length > 0 && !document.getElementById("view-game").classList.contains("hidden")) {
+        const nextSize = computePuzzleCellSize();
+        if (nextSize !== cellSize) {
+          cellSize = nextSize;
+          renderPuzzleDOM();
+        }
+      }
+    });
 
     function getOccupiedMap(excludeId = null) {
       const map = new Set();
@@ -1406,7 +1430,7 @@
     }
 
     function handlePiecePointerDown(e, piece, isPivot) {
-      if (puzzleFinished || Date.now() >= (roomData.gameEndTs || 0)) return;
+      if (puzzleFinished || (roomData.gameEndTs && Date.now() >= roomData.gameEndTs)) return;
       e.preventDefault();
 
       // Tocco su un'estremità -> RUOTA 90° in senso orario
@@ -1469,8 +1493,8 @@
       document.querySelectorAll(".ghost-cell").forEach(x => x.remove());
       const board = document.getElementById("puzzle-board");
       const rect = board.getBoundingClientRect();
-      const c = Math.floor((clientX - rect.left) / cellSize);
-      const r = Math.floor((clientY - rect.top) / cellSize);
+      const c = Math.floor((clientX - rect.left - board.clientLeft) / cellSize);
+      const r = Math.floor((clientY - rect.top - board.clientTop) / cellSize);
 
       if (r >= -1 && r <= BOARD_ROWS && c >= -1 && c <= BOARD_COLS) {
         const valid = canPlace(dragging.piece, r, c);
@@ -1503,8 +1527,8 @@
 
       const board = document.getElementById("puzzle-board");
       const rect = board.getBoundingClientRect();
-      const c = Math.floor((e.clientX - rect.left) / cellSize);
-      const r = Math.floor((e.clientY - rect.top) / cellSize);
+      const c = Math.floor((e.clientX - rect.left - board.clientLeft) / cellSize);
+      const r = Math.floor((e.clientY - rect.top - board.clientTop) / cellSize);
 
       if (canPlace(dragging.piece, r, c)) {
         dragging.piece.boardPos = { r, c };
@@ -1534,10 +1558,16 @@
 
     function renderGame(players) {
       showView("view-game");
-      const endTs = roomData.gameEndTs || Date.now();
-      startCountdown("game-timer", endTs, () => {
-        if (session.role === "player" && !puzzleFinished) checkPuzzleProgress();
-      });
+      const timerEl = document.getElementById("game-timer");
+      if (roomData.gameEndTs) {
+        timerEl.classList.remove("hidden");
+        startCountdown("game-timer", roomData.gameEndTs, () => {
+          if (session.role === "player" && !puzzleFinished) checkPuzzleProgress();
+        });
+      } else {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        timerEl.classList.add("hidden");
+      }
 
       const isActivePlayer = session.role === "player" && players[session.playerId]?.alive;
       document.getElementById("puzzle-player-area").classList.toggle("hidden", !isActivePlayer);
@@ -1700,7 +1730,7 @@
       if (phase === "prep") {
         ctrl.innerHTML = `<button class="btn-gold" onclick="adminStartEnigma()">Avvia Enigma 1 (90 sec — Risposta: 119)</button>`;
       } else if (phase === "enigma") {
-        ctrl.innerHTML = `<button class="btn-gold" onclick="adminStartGame1()">Avvia Gioco 1: Mosaico 7×6 (2m 30s)</button>`;
+        ctrl.innerHTML = `<button class="btn-gold" onclick="adminStartGame1()">Avvia Gioco 1: Mosaico 7×6</button>`;
       } else if (phase === "game") {
         ctrl.innerHTML = `<button class="btn-crimson" onclick="adminFinishGame1()">Termina Gioco 1 e Calcola Classifica</button>`;
       } else if (phase === "results") {
@@ -1772,7 +1802,7 @@
         phase: "game",
         gameScores: null,
         gameStartTs: now,
-        gameEndTs: now + 150 * 1000
+        gameEndTs: null
       });
     };
 
