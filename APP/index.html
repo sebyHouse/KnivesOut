@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L'Eredità di Lord Montclair</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #1c140e;
+      --bg-card: #2a1e16;
+      --parchment: #f4ebd9;
+      --parchment-dark: #e2d3b5;
+      --ink: #2b1d12;
+      --gold: #d4af37;
+      --gold-dim: #9e7f24;
+      --crimson: #7a1c1c;
+      --green: #2e5c3e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at top, #2e2017 0%, #140e0a 100%);
+      color: var(--parchment);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Form & Buttons */
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-dim);
+      background: #17100b;
+      color: var(--parchment);
+      font-family: 'Lora', serif;
+      font-size: 1rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      margin-top: 8px;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold { background: var(--gold); color: #1c140e; }
+    .btn-crimson { background: var(--crimson); color: var(--parchment); border: 1px solid #a83232; }
+    .btn-green { background: var(--green); color: var(--parchment); border: 1px solid #488c60; }
+    .btn-outline { background: transparent; color: var(--gold); border: 1px solid var(--gold-dim); }
+
+    .divider {
+      text-align: center;
+      margin: 16px 0;
+      color: var(--gold-dim);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* Lobby */
+    .room-badge {
+      text-align: center;
+      font-size: 2rem;
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      letter-spacing: 6px;
+      background: #140e0a;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px dashed var(--gold-dim);
+      margin: 10px 0 16px;
+    }
+
+    .player-list { list-style: none; }
+    .player-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #1f1610;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border-left: 3px solid var(--gold-dim);
+    }
+    .player-item.ready { border-left-color: #4caf50; }
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .pill-ready { background: #2e5c3e; color: #d7f5e1; }
+    .pill-wait { background: #4a3728; color: #d6c3a5; }
+
+    /* Intro Busta */
+    .envelope-wrapper {
+      position: relative;
+      cursor: pointer;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+      text-align: center;
+    }
+    .envelope-wrapper img {
+      width: 100%;
+      display: block;
+    }
+    .envelope-cta {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(28, 20, 14, 0.88);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.05); }
+    }
+
+    /* Griglia 6x2 Personaggi */
+    .turn-banner {
+      background: linear-gradient(135deg, #3b281c, #24170f);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .turn-banner.my-turn {
+      background: linear-gradient(135deg, #5e1919, #360d0d);
+      border-color: #ffcf56;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.35);
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px 14px;
+      margin-top: 10px;
+    }
+
+    .char-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s;
+    }
+    .char-card:active { transform: scale(0.96); }
+
+    .char-circle {
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--gold);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.6);
+      position: relative;
+      background: #140e0a;
+    }
+    .char-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    .char-card.taken .char-circle {
+      border-color: #6b5b4d;
+      filter: grayscale(75%) brightness(0.65);
+    }
+    .taken-badge {
+      position: absolute;
+      top: 94px;
+      background: var(--crimson);
+      color: var(--parchment);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--gold);
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .char-name {
+      margin-top: 8px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      color: var(--parchment);
+      line-height: 1.25;
+    }
+
+    /* Modali (Lettera & Dettaglio Personaggio) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 7, 5, 0.86);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .parchment-modal {
+      background: var(--parchment);
+      color: var(--ink);
+      border: 4px double #7a5c38;
+      border-radius: 10px;
+      max-width: 480px;
+      width: 100%;
+      padding: 26px 22px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.85);
+      line-height: 1.65;
+      font-size: 0.98rem;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .parchment-modal h2 {
+      color: var(--crimson);
+      margin-bottom: 12px;
+      font-size: 1.3rem;
+    }
+    .letter-signature {
+      margin-top: 18px;
+      font-style: italic;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .char-modal-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #c7b290;
+      padding-bottom: 12px;
+    }
+    .char-modal-header img {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 2px solid var(--crimson);
+      flex-shrink: 0;
+    }
+    .char-meta {
+      font-size: 0.85rem;
+      color: #5c432c;
+      margin-top: 4px;
+    }
+    .ability-box {
+      background: var(--parchment-dark);
+      border-left: 4px solid var(--crimson);
+      padding: 10px 12px;
+      margin: 14px 0;
+      border-radius: 4px;
+      font-size: 0.92rem;
+    }
+    .ability-box strong { color: var(--crimson); }
+
+    .top-bar {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--gold-dim);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #c97a7a;
+      width: auto;
+      padding: 4px 8px;
+      margin: 0;
+      font-size: 0.78rem;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra sessione attiva -->
+  <div id="top-bar" class="top-bar hidden">
+    <span id="session-info">Stanza: ----</span>
+    <button class="link-btn" onclick="leaveSession()">Esci</button>
+  </div>
+
+  <div class="container">
+
+    <!-- 1. SCHERMATA HOME -->
+    <div id="view-home">
+      <div style="text-align:center; margin: 16px 0 24px;">
+        <h1 style="font-size:1.7rem;">L'Eredità di Lord Montclair</h1>
+        <p style="font-style:italic; color:#cbbba0; margin-top:6px;">31 Dicembre 1820 — Tenuta Montclair</p>
+      </div>
+
+      <div class="card">
+        <h2>Partecipa alla Serata</h2>
+        <input id="join-room" type="text" placeholder="Codice Stanza (es. ABCD)" maxlength="6" style="text-transform:uppercase;" />
+        <input id="join-name" type="text" placeholder="Il tuo Nome" maxlength="20" />
+        <button class="btn-gold" onclick="joinAsPlayer()">Entra nella Lobby</button>
+      </div>
+
+      <div class="divider">Area Regia</div>
+
+      <div class="card">
+        <h3>Crea o Riprendi una Partita</h3>
+        <input id="admin-pin" type="password" placeholder="Imposta o inserisci PIN Regia (es. 1234)" maxlength="8" />
+        <button class="btn-outline" onclick="createRoom()">Crea Nuova Stanza</button>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <input id="rejoin-admin-room" type="text" placeholder="Codice Stanza" maxlength="6" style="margin:0; text-transform:uppercase;" />
+          <button class="btn-crimson" style="margin:0; width:auto; white-space:nowrap;" onclick="rejoinAsAdmin()">Rientra Regia</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SCHERMATA LOBBY -->
+    <div id="view-lobby" class="hidden">
+      <div class="card">
+        <h2 style="text-align:center;">Sala d'Attesa</h2>
+        <div id="lobby-room-code" class="room-badge">----</div>
+        <ul id="lobby-player-list" class="player-list"></ul>
+
+        <!-- Controlli Giocatore -->
+        <div id="lobby-player-controls" class="hidden">
+          <button id="btn-toggle-ready" class="btn-green" onclick="toggleReady()">Sono Pronto</button>
+        </div>
+
+        <!-- Controlli Regia -->
+        <div id="lobby-admin-controls" class="hidden">
+          <button id="btn-start-intro" class="btn-gold" onclick="adminStartIntro()">Avvia Introduzione (Busta)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. SCHERMATA INTRODUZIONE (BUSTA) -->
+    <div id="view-intro" class="hidden">
+      <!-- Vista Giocatore -->
+      <div id="intro-player-view" class="hidden">
+        <div class="envelope-wrapper" onclick="openLetterModal()">
+          <img src="img/busta.jpg" alt="Lettera di convocazione" />
+          <div class="envelope-cta">Premi per aprire la busta</div>
+        </div>
+        <p id="intro-wait-msg" class="hidden" style="text-align:center; margin-top:14px; color:var(--gold);">
+          Hai letto la lettera. Attendi che la Regia avvii la presentazione dei personaggi...
+        </p>
+      </div>
+
+      <!-- Vista Regia -->
+      <div id="intro-admin-view" class="card hidden">
+        <h2>Introduzione in corso</h2>
+        <p style="font-size:0.9rem; color:#cbbba0; margin:8px 0 14px;">
+          I giocatori stanno aprendo la lettera di Percival Moreland.
+        </p>
+        <ul id="intro-status-list" class="player-list"></ul>
+        <button class="btn-gold" onclick="adminStartCharPreview()">Passa alla Presentazione Personaggi</button>
+      </div>
+    </div>
+
+    <!-- 4. SCHERMATA PERSONAGGI (PREFASE + SELEZIONE A TURNI) -->
+    <div id="view-characters" class="hidden">
+      <div id="char-banner" class="turn-banner">
+        <h2 id="char-banner-title">I 12 Invitati</h2>
+        <p id="char-banner-sub" style="margin-top:6px; font-size:0.92rem; color:#e6d5b8;"></p>
+      </div>
+
+      <!-- Controlli Regia -->
+      <div id="char-admin-controls" class="card hidden">
+        <button id="btn-start-draft" class="btn-gold hidden" onclick="adminStartCharSelect()">Avvia Selezione a Turni (Ordine Casuale)</button>
+        <button id="btn-start-game" class="btn-green hidden" onclick="adminStartGame()">Tutti pronti — Inizia la Partita!</button>
+      </div>
+
+      <!-- Griglia 6 righe x 2 colonne -->
+      <div id="char-grid" class="char-grid"></div>
+    </div>
+
+    <!-- 5. PLACEHOLDER INIZIO PARTITA -->
+    <div id="view-game-ready" class="hidden">
+      <div class="card" style="text-align:center;">
+        <h2>La Serata ha Inizio</h2>
+        <p style="margin:12px 0; color:#cbbba0;">Tutti i personaggi sono stati assegnati. Siamo pronti a collegare il Turno 1 (Fase Preparatoria, Enigma e Gioco)!</p>
+        <ul id="final-roster-list" class="player-list" style="text-align:left; margin-top:14px;"></ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODALE LETTERA -->
+  <div id="modal-letter" class="modal-overlay hidden">
+    <div class="parchment-modal">
+      <p id="letter-body" style="white-space: pre-line;"></p>
+      <div class="letter-signature">
+        Sentite condoglianze,<br>
+        Percival Moreland<br>
+        <span style="font-size:0.85rem; font-weight:400;">notaio incaricato della lettura del testamento.</span>
+      </div>
+      <button class="btn-crimson" style="margin-top:20px;" onclick="closeLetterModal()">Chiudi e attendi gli altri ospiti</button>
+    </div>
+  </div>
+
+  <!-- MODALE DETTAGLIO PERSONAGGIO -->
+  <div id="modal-char" class="modal-overlay hidden" onclick="if(event.target===this) closeCharModal()">
+    <div class="parchment-modal">
+      <div class="char-modal-header">
+        <img id="mc-img" src="" alt="" />
+        <div>
+          <h2 id="mc-name" style="margin:0; font-size:1.15rem;"></h2>
+          <div id="mc-meta" class="char-meta"></div>
+        </div>
+      </div>
+      <p id="mc-story" style="font-size:0.92rem; text-align:justify;"></p>
+      <div class="ability-box">
+        <strong>Abilità:</strong> <span id="mc-ability"></span>
+      </div>
+      <button id="mc-select-btn" class="btn-crimson hidden" onclick="confirmCharacterSelection()">Scegli questo Personaggio</button>
+      <button class="btn-outline" style="color:var(--ink); border-color:#8c7355;" onclick="closeCharModal()">Chiudi</button>
+    </div>
+  </div>
+
+  <!-- FIREBASE & LOGICA -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, get, update, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // INSERISCI QUI LA TUA CONFIGURAZIONE FIREBASE
+	// Your web app's Firebase configuration
+	// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+	const firebaseConfig = {
+	  apiKey: "AIzaSyA9C_ITWOPo2plnRHAuqpBHAHHTMMp8Alg",
+	  authDomain: "knivesout0004.firebaseapp.com",
+	  databaseURL: "https://knivesout0004-default-rtdb.europe-west1.firebasedatabase.app",
+	  projectId: "knivesout0004",
+	  storageBucket: "knivesout0004.firebasestorage.app",
+	  messagingSenderId: "67057254264",
+	  appId: "1:67057254264:web:b7d71087f4c4b0855c128d",
+	  measurementId: "G-YT8RBL1YC9"
+	};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // DATI DEI 12 PERSONAGGI (con età e città di provenienza)
+    const CHARACTERS = [
+      {
+        id: "p1", img: "img/p1.jpg",
+        name: "Prof. Nathaniel Finch", age: 47, city: "Boston, Stati Uniti",
+        story: "Professore associato di algebra dell'università di Boston, ha conosciuto Lord Alistair Montclair durante gli anni a Oxford. I due sono diventati presto ottimi amici e mantenevano scambi epistolari frequenti. Finch è da tempo alla ricerca di un grosso finanziamento per i suoi studi sul calcolo matriciale e spera che l'eredità di Montclair sarà la sua occasione per portare alla vita gli studi di una vita.",
+        ability: "Una volta a partita può conoscere tutti i caratteri numerici del codice di un giocatore a sua scelta."
+      },
+      {
+        id: "p2", img: "img/p2.jpg",
+        name: "Lady Fiona MacLeod", age: 32, city: "Edimburgo, Scozia",
+        story: "Figlia di grandi proprietari di piantagioni di tè nelle colonie indiane, Lady Fiona e Lord Alistair sono stati amici d'infanzia quando i MacLeod abitavano a Londra. Oggi Fiona vorrebbe staccarsi dall'attività dei genitori, ma per farlo avrebbe bisogno di un grande capitale: che l'eredità di Montclair sia l'occasione giusta?",
+        ability: "Una volta a partita può cambiare due caratteri del proprio codice."
+      },
+      {
+        id: "p3", img: "img/p3.jpg",
+        name: "Barone Heinrich von Falkenberg", age: 67, city: "Berlino, Impero Tedesco",
+        story: "Se l'ambizione avesse un nome sarebbe sicuramente quello del Barone Heinrich von Falkenberg, ministro del Lavoro dell'impero tedesco. Conobbe Montclair durante una cena di beneficenza a Berlino; entrambi si riconobbero come uomini dalla grande ambizione e mantennero un rapporto di rispetto e competizione. Non ha bisogno di soldi, ma questa è l'ultima sfida con il suo vecchio amico.",
+        ability: "Può conoscere un carattere in più di un codice a sua scelta (massimo 3 volte a partita)."
+      },
+      {
+        id: "p4", img: "img/p4.jpg",
+        name: "Madame Céleste Delacroix", age: 56, city: "Marsiglia, Francia",
+        story: "Misteriosa imprenditrice che Lord Alistair conobbe durante un viaggio a Marsiglia, dove possiede gran parte delle piantagioni di lavanda. Montclair ha sempre ammirato come Céleste abbia reso i suoi profumi i più pregiati e richiesti d'Europa. Da parte sua, Delacroix non si farebbe mai scappare l'occasione di mettere le mani sull'eredità di Alistair.",
+        ability: "Il suo codice segreto è composto da 6 caratteri anziché 5."
+      },
+      {
+        id: "p5", img: "img/p5.jpg",
+        name: "Lorenzo Visconti", age: 20, city: "Venezia, Italia",
+        story: "Il Vivaldi di questi tempi: musicista polistrumentista, maestro e autore, tutto all'età di 20 anni. Lord Alistair era innamorato della sua musica e lo ha seguito dal conservatorio al palco dei più grandi teatri d'Europa. Il sogno di Lorenzo è portare la sua musica in giro per il mondo, e i soldi di Alistair potrebbero renderlo realtà.",
+        ability: "Se arriva primo ad un gioco, dimezza il numero di vincitori di quel gioco."
+      },
+      {
+        id: "p6", img: "img/p6.jpg",
+        name: "Dott.ssa Astrid Lindholm", age: 34, city: "Stoccolma, Svezia",
+        story: "A lei si deve la scoperta della felcis pestifera nelle giungle del Borneo, una pianta che Lord Montclair adorava tanto da riempirne il giardino. Da allora Astrid divenne la sua principale fornitrice botanica. La prossima meta dei suoi viaggi saranno le foreste del Sud America, e i soldi di Montclair farebbero molto comodo.",
+        ability: "Due volte a partita può evitare di mostrare un carattere del suo codice anche se ha perso un gioco."
+      },
+      {
+        id: "p7", img: "img/p7.jpg",
+        name: "Capitano Gabriel Toussaint", age: 52, city: "Port-au-Prince, Haiti",
+        story: "Gestiva le flotte mercantili di Montclair. Il Lord lo notò quando era un semplice barcaiolo nel suo villaggio e lo elevò fino a capitano della 'Lady Jude', nave ammiraglia della sua flotta. Per il capitano, l'eredità di Montclair sarebbe la giusta ricompensa per gli anni di servizio in mare.",
+        ability: "Una volta a partita la sua fidata bussola gli permette di risolvere automaticamente un enigma."
+      },
+      {
+        id: "p8", img: "img/p8.jpg",
+        name: "Lady Beatrice Ashworth", age: 68, city: "Londra, Inghilterra",
+        story: "È stata la tutrice di Lord Alistair durante la sua infanzia nelle campagne londinesi. Il piccolo Lord ha sempre amato Beatrice e si offrì di pagarle la pensione quando non ebbe più nulla da insegnargli. Per Lady Ashworth l'eredità sarebbe un'ottima liquidazione per sistemare figli, nipoti e pronipoti.",
+        ability: "In caso di pareggio in un gioco, vince in automatico."
+      },
+      {
+        id: "p9", img: "img/p9.jpg",
+        name: "Visconte Kenjiro Takahashi", age: 38, city: "Kyoto, Giappone",
+        story: "Lord Montclair trascorse due anni in Oriente e Kenjiro fu la prima persona che incontrò. Alistair restò affascinato dalla sua discendenza dai nobili guerrieri samurai e apprese da lui pazienza ed equilibrio, anche se la grande fortuna di Montclair non dispiace nemmeno al più ligio dei samurai.",
+        ability: "Ogni turno ha una probabilità del 15% di trovare un manufatto che gli permette di cambiare un carattere del suo codice."
+      },
+      {
+        id: "p10", img: "img/p10.jpg",
+        name: "Mei-Ling Zhou", age: 29, city: "Shanghai, Cina",
+        story: "Partendo da un bar nei bassifondi di Shanghai, la famiglia Zhou è divenuta negli anni il più grande gestore di scommesse di tutta la Cina. Alistair capì subito il lato torbido dei suoi affari, ma non poté fare a meno di apprezzarne il successo. L'eredità sarebbe il suo jackpot definitivo.",
+        ability: "Prima di ogni gioco può scommettere su un altro giocatore: se lei vince e lui perde scopre un carattere in più; se lui vince e lei perde, lei ne rivela uno in più."
+      },
+      {
+        id: "p11", img: "img/p11.jpg",
+        name: "Principe Dmitrij Morozov", age: 49, city: "Mosca, Impero Russo",
+        story: "Lord Alistair sosteneva di non averlo mai visto ridere. Freddo oligarca della sconfinata provincia siberiana, conobbe Alistair a una cena di gala presso lo Zar a Mosca. Condividevano la passione per la caccia e divennero amici, anche se Dmitrij non lo diede mai troppo a vedere.",
+        ability: "Una volta a partita può far cambiare un carattere casuale del codice a tutti i giocatori."
+      },
+      {
+        id: "p12", img: "img/p12.jpg",
+        name: "Doña Valeria de Mendoza", age: 31, city: "Madrid, Spagna",
+        story: "Nata da umili mercanti di Madrid, fin da piccola ha avuto un solo obiettivo: raggiungere i vertici della società senza porsi limiti. Con bellezza e doti manipolatorie sposò un nobile catalano, morto misteriosamente poco dopo. Di recente si era avvicinata a Lord Alistair: un'eredità in più non fa mai male.",
+        ability: "A fine gioco, se ha perso, può tentare di sedurre un personaggio maschio (30% di successo): se riesce, questi le cede il suo posto in classifica."
+      }
+    ];
+
+    // STATO LOCALE
+    let session = null; // { roomCode, role: 'admin'|'player', playerId, name }
+    let roomData = null;
+    let inspectedCharId = null;
+
+    // --- UTILITÀ ---
+    function generateCode(len = 4) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let res = "";
+      for (let i = 0; i < len; i++) res += chars[Math.floor(Math.random() * chars.length)];
+      return res;
+    }
+
+    function showView(viewId) {
+      ["view-home", "view-lobby", "view-intro", "view-characters", "view-game-ready"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      document.getElementById("top-bar").classList.toggle("hidden", viewId === "view-home");
+    }
+
+    function saveSession(s) {
+      session = s;
+      localStorage.setItem("montclair_session", JSON.stringify(s));
+    }
+
+    window.leaveSession = function() {
+      localStorage.removeItem("montclair_session");
+      location.reload();
+    };
+
+    // --- CREAZIONE & JOIN STANZA ---
+    window.createRoom = async function() {
+      const pin = document.getElementById("admin-pin").value.trim();
+      if (!pin) return alert("Inserisci un PIN Regia per proteggere e riprendere la stanza.");
+      const roomCode = generateCode(4);
+      await set(ref(db, `rooms/${roomCode}`), {
+        adminPin: pin,
+        phase: "lobby",
+        createdAt: Date.now()
+      });
+      saveSession({ roomCode, role: "admin" });
+      subscribeToRoom(roomCode);
+    };
+
+    window.rejoinAsAdmin = async function() {
+      const roomCode = document.getElementById("rejoin-admin-room").value.trim().toUpperCase();
+      const pin = document.getElementById("admin-pin").value.trim();
+      if (!roomCode || !pin) return alert("Inserisci Codice Stanza e PIN Regia.");
+      const snap = await get(ref(db, `rooms/${roomCode}`));
+      if (!snap.exists()) return alert("Stanza non trovata.");
+      if (snap.val().adminPin !== pin) return alert("PIN Regia errato.");
+      saveSession({ roomCode, role: "admin" });
+      subscribeToRoom(roomCode);
+    };
+
+    window.joinAsPlayer = async function() {
+      const roomCode = document.getElementById("join-room").value.trim().toUpperCase();
+      const name = document.getElementById("join-name").value.trim();
+      if (!roomCode || !name) return alert("Inserisci Codice Stanza e il tuo Nome.");
+
+      const snap = await get(ref(db, `rooms/${roomCode}`));
+      if (!snap.exists()) return alert("Stanza non trovata.");
+      const data = snap.val();
+      const players = data.players || {};
+
+      // Controlla se il giocatore esiste già (riconnessione da altro browser/telefono)
+      let existingId = Object.keys(players).find(id => players[id].name.toLowerCase() === name.toLowerCase());
+      if (existingId) {
+        saveSession({ roomCode, role: "player", playerId: existingId, name: players[existingId].name });
+        subscribeToRoom(roomCode);
+        return;
+      }
+
+      if (data.phase !== "lobby") return alert("La partita è già iniziata. Se eri già dentro, usa esattamente il tuo nome precedente.");
+      if (Object.keys(players).length >= 12) return alert("La stanza ha già raggiunto il massimo di 12 giocatori.");
+
+      const playerId = "pl_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      await set(ref(db, `rooms/${roomCode}/players/${playerId}`), {
+        name,
+        ready: false,
+        letterRead: false,
+        characterId: null,
+        online: true
+      });
+      saveSession({ roomCode, role: "player", playerId, name });
+      subscribeToRoom(roomCode);
+    };
+
+    // --- LISTENER FIREBASE ---
+    function subscribeToRoom(roomCode) {
+      document.getElementById("session-info").textContent =
+        `Stanza: ${roomCode} (${session.role === "admin" ? "Regia" : session.name})`;
+
+      if (session.role === "player") {
+        const onlineRef = ref(db, `rooms/${roomCode}/players/${session.playerId}/online`);
+        set(onlineRef, true);
+        onDisconnect(onlineRef).set(false);
+      }
+
+      onValue(ref(db, `rooms/${roomCode}`), (snap) => {
+        if (!snap.exists()) {
+          alert("La stanza è stata chiusa.");
+          window.leaveSession();
+          return;
+        }
+        roomData = snap.val();
+        render();
+      });
+    }
+
+    // --- RENDERING STATI ---
+    function render() {
+      const phase = roomData.phase;
+      const players = roomData.players || {};
+      const playerIds = Object.keys(players);
+
+      if (phase === "lobby") {
+        showView("view-lobby");
+        document.getElementById("lobby-room-code").textContent = session.roomCode;
+        const list = document.getElementById("lobby-player-list");
+        list.innerHTML = playerIds.length === 0
+          ? `<li style="text-align:center; color:#9e8c78; padding:12px;">In attesa dei giocatori...</li>`
+          : playerIds.map(id => {
+              const p = players[id];
+              return `<li class="player-item ${p.ready ? 'ready' : ''}">
+                <span>${p.name} ${p.online ? '' : '<small style="color:#c97a7a;">(offline)</small>'}</span>
+                <span class="status-pill ${p.ready ? 'pill-ready' : 'pill-wait'}">${p.ready ? 'Pronto' : 'In attesa'}</span>
+              </li>`;
+            }).join("");
+
+        document.getElementById("lobby-player-controls").classList.toggle("hidden", session.role !== "player");
+        document.getElementById("lobby-admin-controls").classList.toggle("hidden", session.role !== "admin");
+
+        if (session.role === "player" && players[session.playerId]) {
+          const isReady = players[session.playerId].ready;
+          const btn = document.getElementById("btn-toggle-ready");
+          btn.textContent = isReady ? "Annulla Pronto" : "Sono Pronto";
+          btn.className = isReady ? "btn-outline" : "btn-green";
+        }
+        if (session.role === "admin") {
+          const allReady = playerIds.length > 0 && playerIds.every(id => players[id].ready);
+          const btn = document.getElementById("btn-start-intro");
+          btn.disabled = !allReady;
+          btn.textContent = allReady ? "Avvia Introduzione (Busta)" : `In attesa che siano tutti pronti (${playerIds.filter(id => players[id].ready).length}/${playerIds.length})`;
+        }
+      }
+
+      else if (phase === "intro") {
+        showView("view-intro");
+        document.getElementById("intro-player-view").classList.toggle("hidden", session.role !== "player");
+        document.getElementById("intro-admin-view").classList.toggle("hidden", session.role !== "admin");
+
+        if (session.role === "player" && players[session.playerId]) {
+          document.getElementById("intro-wait-msg").classList.toggle("hidden", !players[session.playerId].letterRead);
+        }
+        if (session.role === "admin") {
+          document.getElementById("intro-status-list").innerHTML = playerIds.map(id => {
+            const p = players[id];
+            return `<li class="player-item ${p.letterRead ? 'ready' : ''}">
+              <span>${p.name}</span>
+              <span class="status-pill ${p.letterRead ? 'pill-ready' : 'pill-wait'}">${p.letterRead ? 'Lettera letta' : 'Busta chiusa'}</span>
+            </li>`;
+          }).join("");
+        }
+      }
+
+      else if (phase === "char_preview" || phase === "char_select") {
+        showView("view-characters");
+        const banner = document.getElementById("char-banner");
+        const title = document.getElementById("char-banner-title");
+        const sub = document.getElementById("char-banner-sub");
+        banner.classList.remove("my-turn");
+
+        const turnOrder = roomData.turnOrder || [];
+        const currentIdx = roomData.currentTurnIndex || 0;
+        const allPicked = phase === "char_select" && currentIdx >= turnOrder.length;
+        const currentPlayerId = !allPicked ? turnOrder[currentIdx] : null;
+
+        if (phase === "char_preview") {
+          title.textContent = "Presentazione dei Personaggi";
+          sub.textContent = "Tocca un ritratto per leggere storia e abilità mentre la Regia presenta gli invitati.";
+        } else if (allPicked) {
+          title.textContent = "Tutti i personaggi sono stati scelti!";
+          sub.textContent = "In attesa che la Regia dia il via alla serata...";
+        } else {
+          const currentName = players[currentPlayerId]?.name || "...";
+          if (session.role === "player" && session.playerId === currentPlayerId) {
+            banner.classList.add("my-turn");
+            title.textContent = "È il TUO turno!";
+            sub.textContent = "Tocca un personaggio disponibile per leggere i dettagli e sceglierlo.";
+          } else {
+            title.textContent = `Turno di ${currentName}`;
+            sub.textContent = "Puoi comunque cliccare i ritratti per consultare storie e abilità.";
+          }
+        }
+
+        // Controlli Regia
+        const adminBox = document.getElementById("char-admin-controls");
+        adminBox.classList.toggle("hidden", session.role !== "admin");
+        if (session.role === "admin") {
+          document.getElementById("btn-start-draft").classList.toggle("hidden", phase !== "char_preview");
+          document.getElementById("btn-start-game").classList.toggle("hidden", !allPicked);
+        }
+
+        // Griglia 6x2
+        const takenMap = {};
+        playerIds.forEach(id => {
+          if (players[id].characterId) takenMap[players[id].characterId] = players[id].name;
+        });
+
+        document.getElementById("char-grid").innerHTML = CHARACTERS.map(c => {
+          const owner = takenMap[c.id];
+          return `<div class="char-card ${owner ? 'taken' : ''}" onclick="openCharModal('${c.id}')">
+            <div class="char-circle"><img src="${c.img}" alt="${c.name}" /></div>
+            ${owner ? `<div class="taken-badge">${owner}</div>` : ''}
+            <div class="char-name">${c.name}</div>
+          </div>`;
+        }).join("");
+      }
+
+      else if (phase === "game_ready") {
+        showView("view-game-ready");
+        document.getElementById("final-roster-list").innerHTML = playerIds.map(id => {
+          const p = players[id];
+          const ch = CHARACTERS.find(c => c.id === p.characterId);
+          return `<li class="player-item ready">
+            <span><strong>${p.name}</strong></span>
+            <span style="color:var(--gold); font-size:0.85rem;">${ch ? ch.name : '-'}</span>
+          </li>`;
+        }).join("");
+      }
+    }
+
+    // --- AZIONI LOBBY & INTRO ---
+    window.toggleReady = async function() {
+      const current = roomData.players[session.playerId]?.ready || false;
+      await update(ref(db, `rooms/${session.roomCode}/players/${session.playerId}`), { ready: !current });
+    };
+
+    window.adminStartIntro = async function() {
+      await update(ref(db, `rooms/${session.roomCode}`), { phase: "intro" });
+    };
+
+    window.openLetterModal = function() {
+      const text = `Gentile ${session.name},\n\ncon la presente desidero informarla della prematura dipartita di Lord Alistair Montclair.\nPer quanto la morte di Lord Alistair possa averla colta di sorpresa, egli era ben conscio della sua condizione di salute e ha preparato una lista di persone che potrebbero aver diritto alla sua cospicua eredità. Lei risulta su tale elenco. La invitiamo dunque a presentarsi domenica 31 Dicembre 1820 presso la tenuta di Lord Alistair di cui trova l'indirizzo al fondo di questa lettera.`;
+      document.getElementById("letter-body").textContent = text;
+      document.getElementById("modal-letter").classList.remove("hidden");
+    };
+
+    window.closeLetterModal = async function() {
+      document.getElementById("modal-letter").classList.add("hidden");
+      if (session.role === "player") {
+        await update(ref(db, `rooms/${session.roomCode}/players/${session.playerId}`), { letterRead: true });
+      }
+    };
+
+    // --- AZIONI PERSONAGGI ---
+    window.adminStartCharPreview = async function() {
+      await update(ref(db, `rooms/${session.roomCode}`), { phase: "char_preview" });
+    };
+
+    window.adminStartCharSelect = async function() {
+      const ids = Object.keys(roomData.players || {});
+      // Mescolamento casuale (Fisher-Yates)
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      await update(ref(db, `rooms/${session.roomCode}`), {
+        phase: "char_select",
+        turnOrder: ids,
+        currentTurnIndex: 0
+      });
+    };
+
+    window.openCharModal = function(charId) {
+      const c = CHARACTERS.find(x => x.id === charId);
+      if (!c) return;
+      inspectedCharId = charId;
+
+      document.getElementById("mc-img").src = c.img;
+      document.getElementById("mc-name").textContent = c.name;
+      document.getElementById("mc-meta").textContent = `${c.age} anni • ${c.city}`;
+      document.getElementById("mc-story").textContent = c.story;
+      document.getElementById("mc-ability").textContent = c.ability;
+
+      // Mostra il pulsante "Scegli" solo se è la fase di selezione, è il turno del giocatore e il personaggio è libero
+      const players = roomData.players || {};
+      const isTaken = Object.values(players).some(p => p.characterId === charId);
+      const isMyTurn =
+        roomData.phase === "char_select" &&
+        session.role === "player" &&
+        roomData.turnOrder &&
+        roomData.turnOrder[roomData.currentTurnIndex] === session.playerId;
+
+      document.getElementById("mc-select-btn").classList.toggle("hidden", !(isMyTurn && !isTaken));
+      document.getElementById("modal-char").classList.remove("hidden");
+    };
+
+    window.closeCharModal = function() {
+      document.getElementById("modal-char").classList.add("hidden");
+      inspectedCharId = null;
+    };
+
+    window.confirmCharacterSelection = async function() {
+      if (!inspectedCharId) return;
+      const nextIndex = (roomData.currentTurnIndex || 0) + 1;
+      await update(ref(db, `rooms/${session.roomCode}`), {
+        [`players/${session.playerId}/characterId`]: inspectedCharId,
+        currentTurnIndex: nextIndex
+      });
+      closeCharModal();
+    };
+
+    window.adminStartGame = async function() {
+      await update(ref(db, `rooms/${session.roomCode}`), { phase: "game_ready" });
+    };
+
+    // --- AUTO-RICONNESSIONE ALL'AVVIO ---
+    (async function init() {
+      const saved = localStorage.getItem("montclair_session");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          const snap = await get(ref(db, `rooms/${parsed.roomCode}`));
+          if (snap.exists()) {
+            session = parsed;
+            subscribeToRoom(parsed.roomCode);
+            return;
+          }
+        } catch (e) {}
+        localStorage.removeItem("montclair_session");
+      }
+      showView("view-home");
+    })();
+  </script>
+</body>
+</html>
