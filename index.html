@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>L'Eredità di Lord Montclair</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px;
+      padding: 14px;
     }
 
     h1, h2, h3 {
@@ -39,28 +39,23 @@
       letter-spacing: 0.5px;
     }
 
-    .container {
-      width: 100%;
-      max-width: 540px;
-      margin: 0 auto;
-    }
+    .container { width: 100%; max-width: 560px; margin: 0 auto; }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--gold-dim);
       border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
 
     .hidden { display: none !important; }
 
-    /* Form & Buttons */
-    input {
+    input, select {
       width: 100%;
-      padding: 12px;
-      margin: 8px 0 14px;
+      padding: 11px 12px;
+      margin: 6px 0 12px;
       border-radius: 8px;
       border: 1px solid var(--gold-dim);
       background: #17100b;
@@ -71,11 +66,11 @@
 
     button {
       width: 100%;
-      padding: 13px 16px;
+      padding: 12px 14px;
       border: none;
       border-radius: 8px;
       font-family: 'Cinzel', serif;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s, opacity 0.2s;
@@ -88,254 +83,285 @@
     .btn-crimson { background: var(--crimson); color: var(--parchment); border: 1px solid #a83232; }
     .btn-green { background: var(--green); color: var(--parchment); border: 1px solid #488c60; }
     .btn-outline { background: transparent; color: var(--gold); border: 1px solid var(--gold-dim); }
+    .btn-sm { padding: 7px 10px; font-size: 0.78rem; width: auto; margin-top: 0; }
 
     .divider {
       text-align: center;
-      margin: 16px 0;
+      margin: 14px 0;
       color: var(--gold-dim);
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 2px;
     }
 
-    /* Lobby */
-    .room-badge {
-      text-align: center;
-      font-size: 2rem;
-      font-family: 'Cinzel', serif;
-      color: var(--gold);
-      letter-spacing: 6px;
-      background: #140e0a;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px dashed var(--gold-dim);
-      margin: 10px 0 16px;
-    }
-
-    .player-list { list-style: none; }
-    .player-item {
+    .top-bar {
+      width: 100%;
+      max-width: 560px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      background: #1f1610;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--gold-dim);
+    }
+    .link-btn {
+      background: none; border: none; color: #c97a7a;
+      width: auto; padding: 4px 8px; margin: 0;
+      font-size: 0.78rem; text-decoration: underline;
+    }
+
+    /* HUD Giocatore in partita */
+    .player-hud {
+      background: linear-gradient(135deg, #2b1d14, #1a110b);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hud-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hud-avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      object-fit: cover; object-position: center top;
+      border: 2px solid var(--gold); flex-shrink: 0;
+    }
+    .hud-code-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #140d08;
+      padding: 8px 12px;
       border-radius: 8px;
-      margin-bottom: 8px;
-      border-left: 3px solid var(--gold-dim);
+      border: 1px dashed var(--gold-dim);
+    }
+    .code-chars {
+      display: flex; gap: 6px; font-family: 'Cinzel', serif; font-size: 1.15rem; font-weight: 700;
+    }
+    .code-char {
+      width: 28px; height: 32px; display: flex; align-items: center; justify-content: center;
+      border-radius: 5px; background: #2a1e16; border: 1px solid var(--gold-dim); color: var(--parchment);
+    }
+    .code-char.public {
+      background: var(--crimson); border-color: #ff9c9c; color: #fff;
+    }
+    .hud-actions {
+      display: flex; gap: 8px;
+    }
+
+    /* Lobby & Liste */
+    .room-badge {
+      text-align: center; font-size: 2rem; font-family: 'Cinzel', serif;
+      color: var(--gold); letter-spacing: 6px; background: #140e0a;
+      padding: 10px; border-radius: 8px; border: 1px dashed var(--gold-dim);
+      margin: 10px 0 16px;
+    }
+    .player-list { list-style: none; }
+    .player-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 12px; background: #1f1610; border-radius: 8px;
+      margin-bottom: 7px; border-left: 3px solid var(--gold-dim);
+      font-size: 0.92rem; gap: 8px;
     }
     .player-item.ready { border-left-color: #4caf50; }
+    .player-item.dead { opacity: 0.55; border-left-color: #7a1c1c; text-decoration: line-through; }
     .status-pill {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-weight: 600;
+      font-size: 0.74rem; padding: 3px 9px; border-radius: 20px; font-weight: 600; white-space: nowrap;
     }
     .pill-ready { background: #2e5c3e; color: #d7f5e1; }
     .pill-wait { background: #4a3728; color: #d6c3a5; }
+    .pill-dead { background: #5e1919; color: #f7caca; }
 
-    /* Intro Busta */
+    /* Busta & Notaio */
     .envelope-wrapper {
-      position: relative;
-      cursor: pointer;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 2px solid var(--gold);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-      text-align: center;
+      position: relative; cursor: pointer; border-radius: 12px; overflow: hidden;
+      border: 2px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,0.7);
     }
-    .envelope-wrapper img {
-      width: 100%;
-      display: block;
-    }
+    .envelope-wrapper img, .notary-img { width: 100%; display: block; border-radius: 10px; }
     .envelope-cta {
-      position: absolute;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(28, 20, 14, 0.88);
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      padding: 10px 20px;
-      border-radius: 30px;
-      font-family: 'Cinzel', serif;
-      font-size: 0.95rem;
-      white-space: nowrap;
-      animation: pulse 2s infinite;
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: rgba(28, 20, 14, 0.9); color: var(--gold); border: 1px solid var(--gold);
+      padding: 10px 20px; border-radius: 30px; font-family: 'Cinzel', serif;
+      font-size: 0.92rem; white-space: nowrap; animation: pulse 2s infinite;
     }
     @keyframes pulse {
       0%, 100% { transform: translateX(-50%) scale(1); }
       50% { transform: translateX(-50%) scale(1.05); }
     }
 
+    .notary-speech {
+      background: var(--parchment); color: var(--ink); border: 3px double #7a5c38;
+      border-radius: 10px; padding: 18px; margin-top: 14px; line-height: 1.6;
+      font-size: 0.94rem;
+    }
+    .notary-speech h3 { color: var(--crimson); margin-bottom: 10px; }
+    .notary-speech p { margin-bottom: 10px; }
+    .notary-speech ol { padding-left: 20px; margin-bottom: 12px; }
+    .notary-speech li { margin-bottom: 8px; }
+
     /* Griglia 6x2 Personaggi */
     .turn-banner {
       background: linear-gradient(135deg, #3b281c, #24170f);
-      border: 1px solid var(--gold);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 18px;
+      border: 1px solid var(--gold); border-radius: 10px;
+      padding: 14px; text-align: center; margin-bottom: 16px;
     }
     .turn-banner.my-turn {
       background: linear-gradient(135deg, #5e1919, #360d0d);
-      border-color: #ffcf56;
-      box-shadow: 0 0 18px rgba(212, 175, 55, 0.35);
+      border-color: #ffcf56; box-shadow: 0 0 18px rgba(212, 175, 55, 0.35);
     }
-
-    .char-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px 14px;
-      margin-top: 10px;
-    }
-
-    .char-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.15s;
-    }
-    .char-card:active { transform: scale(0.96); }
-
+    .char-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 14px; margin-top: 10px; }
+    .char-card { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; position: relative; }
     .char-circle {
-      width: 122px;
-      height: 122px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 3px solid var(--gold);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.6);
-      position: relative;
-      background: #140e0a;
+      width: 118px; height: 118px; border-radius: 50%; overflow: hidden;
+      border: 3px solid var(--gold); box-shadow: 0 6px 16px rgba(0,0,0,0.6); background: #140e0a;
     }
-    .char-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
-    }
-    .char-card.taken .char-circle {
-      border-color: #6b5b4d;
-      filter: grayscale(75%) brightness(0.65);
-    }
+    .char-circle img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .char-card.taken .char-circle { border-color: #6b5b4d; filter: grayscale(75%) brightness(0.65); }
     .taken-badge {
+      position: absolute; top: 92px; background: var(--crimson); color: var(--parchment);
+      font-size: 0.72rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--gold);
+      max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .char-name { margin-top: 8px; font-family: 'Cinzel', serif; font-size: 0.84rem; line-height: 1.25; }
+
+    /* Timer & Enigma */
+    .timer-box {
+      font-family: 'Cinzel', serif; font-size: 1.8rem; text-align: center;
+      color: var(--gold); background: #140d08; border: 1px solid var(--gold-dim);
+      border-radius: 10px; padding: 8px; margin: 10px 0 14px;
+    }
+    .timer-box.urgent { color: #ff6b6b; border-color: #ff6b6b; }
+    .enigma-box {
+      background: var(--parchment); color: var(--ink); border: 3px double #7a5c38;
+      border-radius: 10px; padding: 18px; line-height: 1.6; margin-bottom: 14px;
+    }
+
+    /* PUZZLE 7x6 */
+    .puzzle-help {
+      font-size: 0.84rem; color: #e2d3b5; text-align: center; margin-bottom: 10px;
+      background: #1a120c; padding: 8px; border-radius: 8px; border: 1px solid #4d3826;
+    }
+    .puzzle-board-wrap {
+      display: flex; justify-content: center; margin-bottom: 14px;
+      touch-action: none; user-select: none;
+    }
+    #puzzle-board {
+      position: relative;
+      background: #140d08;
+      border: 3px solid var(--gold);
+      border-radius: 6px;
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.85);
+      touch-action: none;
+    }
+    .board-cell {
       position: absolute;
-      top: 94px;
-      background: var(--crimson);
-      color: var(--parchment);
-      font-size: 0.72rem;
-      padding: 3px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--gold);
-      max-width: 130px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      pointer-events: none;
     }
-    .char-name {
-      margin-top: 8px;
-      font-family: 'Cinzel', serif;
-      font-size: 0.85rem;
-      color: var(--parchment);
-      line-height: 1.25;
+    .puzzle-piece-layer {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .p-cell {
+      position: absolute;
+      border: 1px solid rgba(0,0,0,0.45);
+      border-radius: 4px;
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.28), inset 0 -2px 3px rgba(0,0,0,0.35);
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .p-cell.pivot { cursor: grab; }
+    .p-cell.pivot::after {
+      content: "";
+      width: 42%; height: 42%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff6c2, #d4af37 65%, #7a5b10);
+      border: 1px solid #2b1d12;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+    .ghost-cell {
+      position: absolute; border-radius: 4px; pointer-events: none; z-index: 40;
+    }
+    .ghost-valid { background: rgba(76, 175, 80, 0.45); border: 2px solid #81c784; }
+    .ghost-invalid { background: rgba(229, 57, 53, 0.45); border: 2px solid #ef9a9a; }
+
+    #puzzle-tray {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+      background: #17100b; border: 1px dashed var(--gold-dim);
+      border-radius: 10px; padding: 12px; min-height: 110px;
+      touch-action: none; user-select: none;
+    }
+    .tray-slot {
+      position: relative; background: rgba(255,255,255,0.03);
+      border-radius: 6px; padding: 4px;
+    }
+    #drag-ghost-piece {
+      position: fixed; pointer-events: none; z-index: 2000; opacity: 0.92;
+      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.75));
     }
 
-    /* Modali (Lettera & Dettaglio Personaggio) */
+    /* Admin Table */
+    .admin-table {
+      width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px;
+    }
+    .admin-table th, .admin-table td {
+      padding: 7px 6px; border-bottom: 1px solid #3d2c20; text-align: left;
+    }
+    .admin-table th { color: var(--gold); font-family: 'Cinzel', serif; font-size: 0.75rem; }
+
+    /* Modali */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 7, 5, 0.86);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 1000;
-      overflow-y: auto;
+      position: fixed; inset: 0; background: rgba(10, 7, 5, 0.88);
+      display: flex; justify-content: center; align-items: center;
+      padding: 16px; z-index: 1000; overflow-y: auto;
     }
-
     .parchment-modal {
-      background: var(--parchment);
-      color: var(--ink);
-      border: 4px double #7a5c38;
-      border-radius: 10px;
-      max-width: 480px;
-      width: 100%;
-      padding: 26px 22px;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.85);
-      line-height: 1.65;
-      font-size: 0.98rem;
-      max-height: 90vh;
-      overflow-y: auto;
+      background: var(--parchment); color: var(--ink); border: 4px double #7a5c38;
+      border-radius: 10px; max-width: 480px; width: 100%; padding: 22px 18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.85); line-height: 1.6;
+      font-size: 0.95rem; max-height: 90vh; overflow-y: auto;
     }
-    .parchment-modal h2 {
-      color: var(--crimson);
-      margin-bottom: 12px;
-      font-size: 1.3rem;
+    .parchment-modal h2 { color: var(--crimson); margin-bottom: 10px; font-size: 1.25rem; }
+    .dark-modal {
+      background: var(--bg-card); color: var(--parchment); border: 2px solid var(--gold);
+      border-radius: 12px; max-width: 480px; width: 100%; padding: 20px;
+      max-height: 90vh; overflow-y: auto;
     }
-    .letter-signature {
-      margin-top: 18px;
-      font-style: italic;
-      text-align: right;
-      font-weight: 600;
-    }
-
     .char-modal-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #c7b290;
-      padding-bottom: 12px;
+      display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
+      border-bottom: 1px solid #c7b290; padding-bottom: 10px;
     }
     .char-modal-header img {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      object-fit: cover;
-      object-position: center top;
-      border: 2px solid var(--crimson);
-      flex-shrink: 0;
-    }
-    .char-meta {
-      font-size: 0.85rem;
-      color: #5c432c;
-      margin-top: 4px;
+      width: 78px; height: 78px; border-radius: 50%; object-fit: cover;
+      object-position: center top; border: 2px solid var(--crimson); flex-shrink: 0;
     }
     .ability-box {
-      background: var(--parchment-dark);
-      border-left: 4px solid var(--crimson);
-      padding: 10px 12px;
-      margin: 14px 0;
-      border-radius: 4px;
-      font-size: 0.92rem;
+      background: var(--parchment-dark); border-left: 4px solid var(--crimson);
+      padding: 10px 12px; margin: 12px 0; border-radius: 4px; font-size: 0.9rem;
     }
     .ability-box strong { color: var(--crimson); }
-
-    .top-bar {
-      width: 100%;
-      max-width: 540px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      font-size: 0.82rem;
-      color: var(--gold-dim);
+    .clue-item {
+      background: #1a120c; border-left: 3px solid var(--gold);
+      padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 0.86rem;
     }
-    .link-btn {
-      background: none;
-      border: none;
-      color: #c97a7a;
-      width: auto;
-      padding: 4px 8px;
-      margin: 0;
-      font-size: 0.78rem;
-      text-decoration: underline;
+    .banner-err {
+      background: #5e1919; color: #ffdede; border: 1px solid #ff8a8a;
+      padding: 12px; border-radius: 8px; margin-bottom: 14px; font-size: 0.88rem;
     }
   </style>
 </head>
 <body>
+
+  <div id="config-warning" class="container banner-err hidden">
+    <strong>Attenzione:</strong> inserisci le tue chiavi nel blocco <code>firebaseConfig</code> dentro <code>index.html</code> (incluso <code>databaseURL</code>) per attivare la sincronizzazione.
+  </div>
 
   <!-- Barra sessione attiva -->
   <div id="top-bar" class="top-bar hidden">
@@ -345,10 +371,29 @@
 
   <div class="container">
 
+    <!-- HUD GIOCATORE (visibile in tutte le fasi di gioco dal Turno 1 in poi) -->
+    <div id="player-hud" class="player-hud hidden">
+      <div class="hud-top">
+        <img id="hud-avatar" class="hud-avatar" src="" alt="" />
+        <div style="flex:1;">
+          <div id="hud-char-name" style="font-family:'Cinzel',serif; color:var(--gold); font-size:0.95rem;"></div>
+          <div id="hud-meta" style="font-size:0.82rem; color:#cbbba0;">Step Enigmi: 0/6 • Vivo</div>
+        </div>
+      </div>
+      <div class="hud-code-row">
+        <span style="font-size:0.8rem; color:#cbbba0;">Il tuo codice:<br><small style="color:#d88;">(rosso = pubblico)</small></span>
+        <div id="hud-code-chars" class="code-chars"></div>
+      </div>
+      <div class="hud-actions">
+        <button class="btn-crimson btn-sm" style="flex:1;" onclick="openEliminateModal()">Elimina Giocatore</button>
+        <button class="btn-outline btn-sm" style="flex:1;" onclick="openNotebookModal()">Codici & Indizi</button>
+      </div>
+    </div>
+
     <!-- 1. SCHERMATA HOME -->
     <div id="view-home">
-      <div style="text-align:center; margin: 16px 0 24px;">
-        <h1 style="font-size:1.7rem;">L'Eredità di Lord Montclair</h1>
+      <div style="text-align:center; margin: 14px 0 22px;">
+        <h1 style="font-size:1.65rem;">L'Eredità di Lord Montclair</h1>
         <p style="font-style:italic; color:#cbbba0; margin-top:6px;">31 Dicembre 1820 — Tenuta Montclair</p>
       </div>
 
@@ -356,16 +401,16 @@
         <h2>Partecipa alla Serata</h2>
         <input id="join-room" type="text" placeholder="Codice Stanza (es. ABCD)" maxlength="6" style="text-transform:uppercase;" />
         <input id="join-name" type="text" placeholder="Il tuo Nome" maxlength="20" />
-        <button class="btn-gold" onclick="joinAsPlayer()">Entra nella Lobby</button>
+        <button class="btn-gold" onclick="joinAsPlayer()">Entra / Rientra in Partita</button>
       </div>
 
       <div class="divider">Area Regia</div>
 
       <div class="card">
         <h3>Crea o Riprendi una Partita</h3>
-        <input id="admin-pin" type="password" placeholder="Imposta o inserisci PIN Regia (es. 1234)" maxlength="8" />
+        <input id="admin-pin" type="password" placeholder="PIN Regia (es. 1234)" maxlength="8" />
         <button class="btn-outline" onclick="createRoom()">Crea Nuova Stanza</button>
-        <div style="margin-top:12px; display:flex; gap:8px;">
+        <div style="margin-top:10px; display:flex; gap:8px;">
           <input id="rejoin-admin-room" type="text" placeholder="Codice Stanza" maxlength="6" style="margin:0; text-transform:uppercase;" />
           <button class="btn-crimson" style="margin:0; width:auto; white-space:nowrap;" onclick="rejoinAsAdmin()">Rientra Regia</button>
         </div>
@@ -378,22 +423,17 @@
         <h2 style="text-align:center;">Sala d'Attesa</h2>
         <div id="lobby-room-code" class="room-badge">----</div>
         <ul id="lobby-player-list" class="player-list"></ul>
-
-        <!-- Controlli Giocatore -->
         <div id="lobby-player-controls" class="hidden">
           <button id="btn-toggle-ready" class="btn-green" onclick="toggleReady()">Sono Pronto</button>
         </div>
-
-        <!-- Controlli Regia -->
         <div id="lobby-admin-controls" class="hidden">
-          <button id="btn-start-intro" class="btn-gold" onclick="adminStartIntro()">Avvia Introduzione (Busta)</button>
+          <button id="btn-start-intro" class="btn-gold" onclick="adminSetPhase('intro')">Avvia Introduzione (Busta)</button>
         </div>
       </div>
     </div>
 
-    <!-- 3. SCHERMATA INTRODUZIONE (BUSTA) -->
+    <!-- 3. INTRODUZIONE (BUSTA) -->
     <div id="view-intro" class="hidden">
-      <!-- Vista Giocatore -->
       <div id="intro-player-view" class="hidden">
         <div class="envelope-wrapper" onclick="openLetterModal()">
           <img src="img/busta.jpg" alt="Lettera di convocazione" />
@@ -403,56 +443,162 @@
           Hai letto la lettera. Attendi che la Regia avvii la presentazione dei personaggi...
         </p>
       </div>
-
-      <!-- Vista Regia -->
       <div id="intro-admin-view" class="card hidden">
         <h2>Introduzione in corso</h2>
-        <p style="font-size:0.9rem; color:#cbbba0; margin:8px 0 14px;">
-          I giocatori stanno aprendo la lettera di Percival Moreland.
-        </p>
+        <p style="font-size:0.9rem; color:#cbbba0; margin:8px 0 14px;">I giocatori stanno aprendo la lettera di Percival Moreland.</p>
         <ul id="intro-status-list" class="player-list"></ul>
-        <button class="btn-gold" onclick="adminStartCharPreview()">Passa alla Presentazione Personaggi</button>
+        <button class="btn-gold" onclick="adminSetPhase('char_preview')">Passa alla Presentazione Personaggi</button>
       </div>
     </div>
 
-    <!-- 4. SCHERMATA PERSONAGGI (PREFASE + SELEZIONE A TURNI) -->
+    <!-- 4. PERSONAGGI (PREFASE + SELEZIONE) -->
     <div id="view-characters" class="hidden">
       <div id="char-banner" class="turn-banner">
         <h2 id="char-banner-title">I 12 Invitati</h2>
-        <p id="char-banner-sub" style="margin-top:6px; font-size:0.92rem; color:#e6d5b8;"></p>
+        <p id="char-banner-sub" style="margin-top:6px; font-size:0.9rem; color:#e6d5b8;"></p>
       </div>
-
-      <!-- Controlli Regia -->
       <div id="char-admin-controls" class="card hidden">
         <button id="btn-start-draft" class="btn-gold hidden" onclick="adminStartCharSelect()">Avvia Selezione a Turni (Ordine Casuale)</button>
-        <button id="btn-start-game" class="btn-green hidden" onclick="adminStartGame()">Tutti pronti — Inizia la Partita!</button>
+        <button id="btn-start-notary" class="btn-green hidden" onclick="adminSetPhase('notary')">Tutti pronti — Intermezzo del Notaio</button>
       </div>
-
-      <!-- Griglia 6 righe x 2 colonne -->
       <div id="char-grid" class="char-grid"></div>
     </div>
 
-    <!-- 5. PLACEHOLDER INIZIO PARTITA -->
-    <div id="view-game-ready" class="hidden">
-      <div class="card" style="text-align:center;">
-        <h2>La Serata ha Inizio</h2>
-        <p style="margin:12px 0; color:#cbbba0;">Tutti i personaggi sono stati assegnati. Siamo pronti a collegare il Turno 1 (Fase Preparatoria, Enigma e Gioco)!</p>
-        <ul id="final-roster-list" class="player-list" style="text-align:left; margin-top:14px;"></ul>
+    <!-- 5. INTERMEZZO NOTAIO -->
+    <div id="view-notary" class="hidden">
+      <div class="card">
+        <img src="img/notaio.jpg" alt="Notaio Percival Moreland" class="notary-img" />
+        <div class="notary-speech">
+          <h3>La Lettura del Testamento</h3>
+          <p>«Signore, signori… vi prego, prendete posto. Il mio nome è <strong>Percival Moreland</strong>, e in qualità di esecutore testamentario del compianto Lord Alistair Montclair, vi do il benvenuto nella sua dimora.</p>
+          <p>Alistair considerava la vita il più grande degli enigmi. E ha voluto che la sua eredità fosse l'ultimo, definitivo rompicapo:</p>
+          <p style="font-style:italic; border-left:3px solid var(--crimson); padding-left:10px;">“A coloro che ho chiamato a raccolta: non vi lascio oro, ma una sfida. Solo chi dimostrerà ingegno, audacia e spietata pazienza sarà degno di ciò che ho accumulato. Sarete dodici, ma una sola persona lascerà questa tenuta con la mia eredità.”</p>
+          <ol>
+            <li><strong>Il vostro Segreto:</strong> Ciascuno di voi possiede un codice segreto personale. Proteggetelo con la vita. Se un altro invitato scoprirà per intero la vostra sequenza, sarete immediatamente eliminati e dovrete abbandonare la tenuta.</li>
+            <li><strong>Il Percorso degli Enigmi:</strong> La villa custodisce le tappe per raggiungere il caveau dell'eredità. Ad ogni turno, un enigma metterà alla prova il vostro intelletto. Chi lo risolverà avanzerà di un passo. Chi supererà i sei passaggi intermedi avrà accesso all'Enigma Finale.</li>
+            <li><strong>I Giochi della Tenuta:</strong> Dopo ogni enigma, vi sfiderete in prove d'abilità. I vincitori rimarranno nell'ombra; gli sconfitti saranno costretti a esporre e rivelare un carattere del proprio codice agli altri.</li>
+            <li><strong>I vostri Talenti:</strong> Ciascuno di voi ha abilità e risorse uniche che ha affinato nella vita. Usatele con astuzia nella fase preparatoria di ogni turno.</li>
+          </ol>
+          <p>Non ci sono alleanze durature, non ci sono sconti. I servitori hanno sbarrato i cancelli. Signori… che la sfida per l'Eredità Montclair abbia inizio.»</p>
+        </div>
+        <div id="notary-admin-controls" class="hidden" style="margin-top:14px;">
+          <button class="btn-gold" onclick="adminInitGameAndStartTurn1()">Genera Codici e Avvia Turno 1 (Fase Preparatoria)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. TURNO DI GIOCO — FASE PREPARATORIA -->
+    <div id="view-prep" class="hidden">
+      <div class="card">
+        <h2 id="prep-title">Turno 1 — Fase Preparatoria</h2>
+        <p style="font-size:0.9rem; color:#cbbba0; margin:8px 0 12px;">
+          Prima dell'enigma, chi possiede abilità attivabili può decidere se utilizzarle ora.
+        </p>
+        <div id="prep-ability-box"></div>
+      </div>
+    </div>
+
+    <!-- 7. TURNO DI GIOCO — FASE ENIGMA -->
+    <div id="view-enigma" class="hidden">
+      <div class="card">
+        <h2 id="enigma-title">Enigma 1 — Il Sacchetto del Testamento</h2>
+        <div id="enigma-timer" class="timer-box">01:30</div>
+        <div class="enigma-box">
+          <p style="font-style:italic; margin-bottom:8px;">Nello studio di Lord Montclair trovi un appunto cifrato del notaio Moreland:</p>
+          <p>«Prima di morire, il Lord preparò un sacchetto di monete d'oro da dividere in parti uguali tra i servitori della tenuta.<br><br>
+          Se avesse dato <strong>8 monete</strong> a ciascun servitore, nel sacchetto ne sarebbero avanzate <strong>15</strong>.<br>
+          Se invece avesse voluto darne <strong>11</strong> a ciascuno, gliene sarebbero mancate <strong>24</strong>.<br><br>
+          <strong>Quante monete ci sono esattamente nel sacchetto?</strong>»</p>
+        </div>
+
+        <div id="enigma-player-area" class="hidden">
+          <div id="enigma-input-group">
+            <input id="enigma-answer" type="number" inputmode="numeric" placeholder="Inserisci il numero..." />
+            <button class="btn-gold" onclick="submitEnigmaAnswer()">Invia Risposta</button>
+            <button id="btn-toussaint-compass" class="btn-outline hidden" onclick="useToussaintCompass()">Usa Bussola (Risolvi Automaticamente — 1x)</button>
+          </div>
+          <p id="enigma-feedback" style="text-align:center; margin-top:10px; font-weight:600;"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. TURNO DI GIOCO — FASE GIOCO (PUZZLE 7x6) -->
+    <div id="view-game" class="hidden">
+      <div class="card">
+        <h2>Gioco 1 — Il Mosaico della Tenuta</h2>
+        <div id="game-timer" class="timer-box">02:30</div>
+
+        <div id="puzzle-player-area" class="hidden">
+          <div class="puzzle-help">
+            <strong>Centro (perno dorato):</strong> trascina per spostare il pezzo.<br>
+            <strong>Estremità:</strong> tocca per ruotare di 90°.
+          </div>
+          <div class="puzzle-board-wrap">
+            <div id="puzzle-board"></div>
+          </div>
+          <div id="puzzle-tray"></div>
+          <p id="puzzle-status" style="text-align:center; margin-top:10px; color:var(--gold); font-weight:600;"></p>
+        </div>
+
+        <div id="puzzle-spectator-msg" class="hidden" style="text-align:center; padding:14px; color:#cbbba0;">
+          I giocatori stanno risolvendo il Mosaico 7×6...
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. FINE GIOCO & RISULTATI -->
+    <div id="view-results" class="hidden">
+      <div class="card">
+        <h2>Esito del Gioco 1</h2>
+        <p id="results-summary" style="font-size:0.9rem; color:#cbbba0; margin:8px 0 12px;"></p>
+        <ul id="results-list" class="player-list"></ul>
+        <div id="post-game-ability-box" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <!-- CONSOLE REGIA (visibile all'Admin durante tutte le fasi dal Turno 1 in poi) -->
+    <div id="admin-console" class="card hidden" style="border-color: var(--gold); background: #221710;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">Console Regia</h3>
+        <button id="btn-toggle-standings" class="btn-outline btn-sm" onclick="adminToggleStandings()">Mostra Classifica a tutti</button>
+      </div>
+
+      <!-- Telecomando Fasi -->
+      <div id="admin-phase-controls" style="margin-bottom:14px;"></div>
+
+      <!-- Log Eventi Recenti -->
+      <div id="admin-log-box" style="margin-bottom:12px;"></div>
+
+      <!-- Tabella Giocatori -->
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Giocatore</th>
+              <th>Step</th>
+              <th>Codice (Pub.)</th>
+              <th>Stato</th>
+            </tr>
+          </thead>
+          <tbody id="admin-players-tbody"></tbody>
+        </table>
       </div>
     </div>
 
   </div>
 
+  <!-- ELEMENTO DRAG FLOTTANTE PER PUZZLE -->
+  <div id="drag-ghost-piece" class="hidden"></div>
+
   <!-- MODALE LETTERA -->
   <div id="modal-letter" class="modal-overlay hidden">
     <div class="parchment-modal">
       <p id="letter-body" style="white-space: pre-line;"></p>
-      <div class="letter-signature">
-        Sentite condoglianze,<br>
-        Percival Moreland<br>
-        <span style="font-size:0.85rem; font-weight:400;">notaio incaricato della lettura del testamento.</span>
+      <div style="margin-top:16px; font-style:italic; text-align:right; font-weight:600;">
+        Sentite condoglianze,<br>Percival Moreland<br>
+        <span style="font-size:0.84rem; font-weight:400;">notaio incaricato della lettura del testamento.</span>
       </div>
-      <button class="btn-crimson" style="margin-top:20px;" onclick="closeLetterModal()">Chiudi e attendi gli altri ospiti</button>
+      <button class="btn-crimson" style="margin-top:18px;" onclick="closeLetterModal()">Chiudi e attendi gli altri ospiti</button>
     </div>
   </div>
 
@@ -462,136 +608,190 @@
       <div class="char-modal-header">
         <img id="mc-img" src="" alt="" />
         <div>
-          <h2 id="mc-name" style="margin:0; font-size:1.15rem;"></h2>
-          <div id="mc-meta" class="char-meta"></div>
+          <h2 id="mc-name" style="margin:0; font-size:1.12rem;"></h2>
+          <div id="mc-meta" style="font-size:0.84rem; color:#5c432c; margin-top:4px;"></div>
         </div>
       </div>
-      <p id="mc-story" style="font-size:0.92rem; text-align:justify;"></p>
-      <div class="ability-box">
-        <strong>Abilità:</strong> <span id="mc-ability"></span>
-      </div>
+      <p id="mc-story" style="font-size:0.9rem; text-align:justify;"></p>
+      <div class="ability-box"><strong>Abilità:</strong> <span id="mc-ability"></span></div>
       <button id="mc-select-btn" class="btn-crimson hidden" onclick="confirmCharacterSelection()">Scegli questo Personaggio</button>
       <button class="btn-outline" style="color:var(--ink); border-color:#8c7355;" onclick="closeCharModal()">Chiudi</button>
+    </div>
+  </div>
+
+  <!-- MODALE ELIMINAZIONE -->
+  <div id="modal-eliminate" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modal-eliminate')">
+    <div class="dark-modal">
+      <h2>Elimina un Avversario</h2>
+      <p style="font-size:0.86rem; color:#cbbba0; margin:6px 0 12px;">
+        Seleziona il bersaglio e inserisci il suo codice segreto completo (senza spazi).
+      </p>
+      <select id="elim-target"></select>
+      <input id="elim-code" type="text" placeholder="Inserisci codice completo..." maxlength="6" style="text-transform:uppercase; letter-spacing:3px; text-align:center;" />
+      <p id="elim-feedback" style="font-size:0.88rem; text-align:center; margin-bottom:8px;"></p>
+      <button class="btn-crimson" onclick="attemptElimination()">Conferma Eliminazione</button>
+      <button class="btn-outline" onclick="closeModal('modal-eliminate')">Annulla</button>
+    </div>
+  </div>
+
+  <!-- MODALE TACCUINO (CODICI PUBBLICI + INDIZI PRIVATI) -->
+  <div id="modal-notebook" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('modal-notebook')">
+    <div class="dark-modal">
+      <h2>Codici Pubblici & Taccuino</h2>
+      <div id="notebook-public-codes" style="margin:10px 0 16px;"></div>
+      <h3 style="font-size:0.95rem; margin-bottom:8px;">I tuoi Indizi Segreti</h3>
+      <div id="notebook-private-clues"></div>
+      <button class="btn-outline" style="margin-top:14px;" onclick="closeModal('modal-notebook')">Chiudi</button>
+    </div>
+  </div>
+
+  <!-- OVERLAY CLASSIFICA PUBBLICA (attivabile dalla Regia) -->
+  <div id="modal-standings" class="modal-overlay hidden">
+    <div class="dark-modal">
+      <h2 style="text-align:center; margin-bottom:12px;">Classifica della Tenuta</h2>
+      <ul id="public-standings-list" class="player-list"></ul>
+      <p style="text-align:center; font-size:0.82rem; color:#cbbba0; margin-top:12px;">
+        (La Regia sta commentando la classifica)
+      </p>
+      <button id="btn-close-standings-admin" class="btn-gold hidden" onclick="adminToggleStandings()">Chiudi Classifica per tutti</button>
     </div>
   </div>
 
   <!-- FIREBASE & LOGICA -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, get, update, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, get, update, push, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // INSERISCI QUI LA TUA CONFIGURAZIONE FIREBASE
-	// Your web app's Firebase configuration
-	// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-	const firebaseConfig = {
-	  apiKey: "AIzaSyA9C_ITWOPo2plnRHAuqpBHAHHTMMp8Alg",
-	  authDomain: "knivesout0004.firebaseapp.com",
-	  databaseURL: "https://knivesout0004-default-rtdb.europe-west1.firebasedatabase.app",
-	  projectId: "knivesout0004",
-	  storageBucket: "knivesout0004.firebasestorage.app",
-	  messagingSenderId: "67057254264",
-	  appId: "1:67057254264:web:b7d71087f4c4b0855c128d",
-	  measurementId: "G-YT8RBL1YC9"
-	};
+    // =========================================================
+    // CONFIGURAZIONE FIREBASE
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyA9C_ITWOPo2plnRHAuqpBHAHHTMMp8Alg",
+      authDomain: "knivesout0004.firebaseapp.com",
+      databaseURL: "https://knivesout0004-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "knivesout0004",
+      storageBucket: "knivesout0004.firebasestorage.app",
+      messagingSenderId: "67057254264",
+      appId: "1:67057254264:web:b7d71087f4c4b0855c128d",
+      measurementId: "G-YT8RBL1YC9"
+    };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    let db = null;
+    if (!firebaseConfig.databaseURL || firebaseConfig.databaseURL.includes("INSERISCI_QUI")) {
+      document.getElementById("config-warning").classList.remove("hidden");
+    } else {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+    }
 
-    // DATI DEI 12 PERSONAGGI (con età e città di provenienza)
+    // =========================================================
+    // DATI PERSONAGGI
+    // =========================================================
     const CHARACTERS = [
-      {
-        id: "p1", img: "img/p1.jpg",
-        name: "Prof. Nathaniel Finch", age: 47, city: "Boston, Stati Uniti",
+      { id: "p1", img: "img/p1.jpg", gender: "M", name: "Prof. Nathaniel Finch", age: 47, city: "Boston, Stati Uniti",
         story: "Professore associato di algebra dell'università di Boston, ha conosciuto Lord Alistair Montclair durante gli anni a Oxford. I due sono diventati presto ottimi amici e mantenevano scambi epistolari frequenti. Finch è da tempo alla ricerca di un grosso finanziamento per i suoi studi sul calcolo matriciale e spera che l'eredità di Montclair sarà la sua occasione per portare alla vita gli studi di una vita.",
-        ability: "Una volta a partita può conoscere tutti i caratteri numerici del codice di un giocatore a sua scelta."
-      },
-      {
-        id: "p2", img: "img/p2.jpg",
-        name: "Lady Fiona MacLeod", age: 32, city: "Edimburgo, Scozia",
+        ability: "Una volta a partita può conoscere tutti i caratteri numerici del codice di un giocatore a sua scelta." },
+      { id: "p2", img: "img/p2.jpg", gender: "F", name: "Lady Fiona MacLeod", age: 32, city: "Edimburgo, Scozia",
         story: "Figlia di grandi proprietari di piantagioni di tè nelle colonie indiane, Lady Fiona e Lord Alistair sono stati amici d'infanzia quando i MacLeod abitavano a Londra. Oggi Fiona vorrebbe staccarsi dall'attività dei genitori, ma per farlo avrebbe bisogno di un grande capitale: che l'eredità di Montclair sia l'occasione giusta?",
-        ability: "Una volta a partita può cambiare due caratteri del proprio codice."
-      },
-      {
-        id: "p3", img: "img/p3.jpg",
-        name: "Barone Heinrich von Falkenberg", age: 67, city: "Berlino, Impero Tedesco",
+        ability: "Una volta a partita può cambiare due caratteri del proprio codice." },
+      { id: "p3", img: "img/p3.jpg", gender: "M", name: "Barone Heinrich von Falkenberg", age: 67, city: "Berlino, Impero Tedesco",
         story: "Se l'ambizione avesse un nome sarebbe sicuramente quello del Barone Heinrich von Falkenberg, ministro del Lavoro dell'impero tedesco. Conobbe Montclair durante una cena di beneficenza a Berlino; entrambi si riconobbero come uomini dalla grande ambizione e mantennero un rapporto di rispetto e competizione. Non ha bisogno di soldi, ma questa è l'ultima sfida con il suo vecchio amico.",
-        ability: "Può conoscere un carattere in più di un codice a sua scelta (massimo 3 volte a partita)."
-      },
-      {
-        id: "p4", img: "img/p4.jpg",
-        name: "Madame Céleste Delacroix", age: 56, city: "Marsiglia, Francia",
+        ability: "Può conoscere un carattere in più di un codice a sua scelta (massimo 3 volte a partita)." },
+      { id: "p4", img: "img/p4.jpg", gender: "F", name: "Madame Céleste Delacroix", age: 56, city: "Marsiglia, Francia",
         story: "Misteriosa imprenditrice che Lord Alistair conobbe durante un viaggio a Marsiglia, dove possiede gran parte delle piantagioni di lavanda. Montclair ha sempre ammirato come Céleste abbia reso i suoi profumi i più pregiati e richiesti d'Europa. Da parte sua, Delacroix non si farebbe mai scappare l'occasione di mettere le mani sull'eredità di Alistair.",
-        ability: "Il suo codice segreto è composto da 6 caratteri anziché 5."
-      },
-      {
-        id: "p5", img: "img/p5.jpg",
-        name: "Lorenzo Visconti", age: 20, city: "Venezia, Italia",
+        ability: "Il suo codice segreto è composto da 6 caratteri anziché 5." },
+      { id: "p5", img: "img/p5.jpg", gender: "M", name: "Lorenzo Visconti", age: 20, city: "Venezia, Italia",
         story: "Il Vivaldi di questi tempi: musicista polistrumentista, maestro e autore, tutto all'età di 20 anni. Lord Alistair era innamorato della sua musica e lo ha seguito dal conservatorio al palco dei più grandi teatri d'Europa. Il sogno di Lorenzo è portare la sua musica in giro per il mondo, e i soldi di Alistair potrebbero renderlo realtà.",
-        ability: "Se arriva primo ad un gioco, dimezza il numero di vincitori di quel gioco."
-      },
-      {
-        id: "p6", img: "img/p6.jpg",
-        name: "Dott.ssa Astrid Lindholm", age: 34, city: "Stoccolma, Svezia",
+        ability: "Se arriva primo ad un gioco, dimezza il numero di vincitori di quel gioco." },
+      { id: "p6", img: "img/p6.jpg", gender: "F", name: "Dott.ssa Astrid Lindholm", age: 34, city: "Stoccolma, Svezia",
         story: "A lei si deve la scoperta della felcis pestifera nelle giungle del Borneo, una pianta che Lord Montclair adorava tanto da riempirne il giardino. Da allora Astrid divenne la sua principale fornitrice botanica. La prossima meta dei suoi viaggi saranno le foreste del Sud America, e i soldi di Montclair farebbero molto comodo.",
-        ability: "Due volte a partita può evitare di mostrare un carattere del suo codice anche se ha perso un gioco."
-      },
-      {
-        id: "p7", img: "img/p7.jpg",
-        name: "Capitano Gabriel Toussaint", age: 52, city: "Port-au-Prince, Haiti",
+        ability: "Due volte a partita può evitare di mostrare un carattere del suo codice anche se ha perso un gioco." },
+      { id: "p7", img: "img/p7.jpg", gender: "M", name: "Capitano Gabriel Toussaint", age: 52, city: "Port-au-Prince, Haiti",
         story: "Gestiva le flotte mercantili di Montclair. Il Lord lo notò quando era un semplice barcaiolo nel suo villaggio e lo elevò fino a capitano della 'Lady Jude', nave ammiraglia della sua flotta. Per il capitano, l'eredità di Montclair sarebbe la giusta ricompensa per gli anni di servizio in mare.",
-        ability: "Una volta a partita la sua fidata bussola gli permette di risolvere automaticamente un enigma."
-      },
-      {
-        id: "p8", img: "img/p8.jpg",
-        name: "Lady Beatrice Ashworth", age: 68, city: "Londra, Inghilterra",
+        ability: "Una volta a partita la sua fidata bussola gli permette di risolvere automaticamente un enigma." },
+      { id: "p8", img: "img/p8.jpg", gender: "F", name: "Lady Beatrice Ashworth", age: 68, city: "Londra, Inghilterra",
         story: "È stata la tutrice di Lord Alistair durante la sua infanzia nelle campagne londinesi. Il piccolo Lord ha sempre amato Beatrice e si offrì di pagarle la pensione quando non ebbe più nulla da insegnargli. Per Lady Ashworth l'eredità sarebbe un'ottima liquidazione per sistemare figli, nipoti e pronipoti.",
-        ability: "In caso di pareggio in un gioco, vince in automatico."
-      },
-      {
-        id: "p9", img: "img/p9.jpg",
-        name: "Visconte Kenjiro Takahashi", age: 38, city: "Kyoto, Giappone",
+        ability: "In caso di pareggio in un gioco, vince in automatico." },
+      { id: "p9", img: "img/p9.jpg", gender: "M", name: "Visconte Kenjiro Takahashi", age: 38, city: "Kyoto, Giappone",
         story: "Lord Montclair trascorse due anni in Oriente e Kenjiro fu la prima persona che incontrò. Alistair restò affascinato dalla sua discendenza dai nobili guerrieri samurai e apprese da lui pazienza ed equilibrio, anche se la grande fortuna di Montclair non dispiace nemmeno al più ligio dei samurai.",
-        ability: "Ogni turno ha una probabilità del 15% di trovare un manufatto che gli permette di cambiare un carattere del suo codice."
-      },
-      {
-        id: "p10", img: "img/p10.jpg",
-        name: "Mei-Ling Zhou", age: 29, city: "Shanghai, Cina",
+        ability: "Ogni turno ha una probabilità del 15% di trovare un manufatto che gli permette di cambiare un carattere del suo codice." },
+      { id: "p10", img: "img/p10.jpg", gender: "F", name: "Mei-Ling Zhou", age: 29, city: "Shanghai, Cina",
         story: "Partendo da un bar nei bassifondi di Shanghai, la famiglia Zhou è divenuta negli anni il più grande gestore di scommesse di tutta la Cina. Alistair capì subito il lato torbido dei suoi affari, ma non poté fare a meno di apprezzarne il successo. L'eredità sarebbe il suo jackpot definitivo.",
-        ability: "Prima di ogni gioco può scommettere su un altro giocatore: se lei vince e lui perde scopre un carattere in più; se lui vince e lei perde, lei ne rivela uno in più."
-      },
-      {
-        id: "p11", img: "img/p11.jpg",
-        name: "Principe Dmitrij Morozov", age: 49, city: "Mosca, Impero Russo",
+        ability: "Prima di ogni gioco può scommettere su un altro giocatore: se lei vince e lui perde scopre un carattere in più; se lui vince e lei perde, lei ne rivela uno in più." },
+      { id: "p11", img: "img/p11.jpg", gender: "M", name: "Principe Dmitrij Morozov", age: 49, city: "Mosca, Impero Russo",
         story: "Lord Alistair sosteneva di non averlo mai visto ridere. Freddo oligarca della sconfinata provincia siberiana, conobbe Alistair a una cena di gala presso lo Zar a Mosca. Condividevano la passione per la caccia e divennero amici, anche se Dmitrij non lo diede mai troppo a vedere.",
-        ability: "Una volta a partita può far cambiare un carattere casuale del codice a tutti i giocatori."
-      },
-      {
-        id: "p12", img: "img/p12.jpg",
-        name: "Doña Valeria de Mendoza", age: 31, city: "Madrid, Spagna",
+        ability: "Una volta a partita può far cambiare un carattere casuale del codice a tutti i giocatori." },
+      { id: "p12", img: "img/p12.jpg", gender: "F", name: "Doña Valeria de Mendoza", age: 31, city: "Madrid, Spagna",
         story: "Nata da umili mercanti di Madrid, fin da piccola ha avuto un solo obiettivo: raggiungere i vertici della società senza porsi limiti. Con bellezza e doti manipolatorie sposò un nobile catalano, morto misteriosamente poco dopo. Di recente si era avvicinata a Lord Alistair: un'eredità in più non fa mai male.",
-        ability: "A fine gioco, se ha perso, può tentare di sedurre un personaggio maschio (30% di successo): se riesce, questi le cede il suo posto in classifica."
-      }
+        ability: "A fine gioco, se ha perso, può tentare di sedurre un personaggio maschio (30% di successo): se riesce, questi le cede il suo posto in classifica." }
     ];
 
+    const ENIGMA_1_ANSWER = "119";
+
     // STATO LOCALE
-    let session = null; // { roomCode, role: 'admin'|'player', playerId, name }
+    let session = null;
     let roomData = null;
     let inspectedCharId = null;
+    let timerInterval = null;
+    let puzzleInitializedForRound = null;
 
-    // --- UTILITÀ ---
-    function generateCode(len = 4) {
+    // =========================================================
+    // UTILITÀ GENERALI & CODICI
+    // =========================================================
+    function requireDb() {
+      if (!db) { alert("Configura prima firebaseConfig in index.html!"); return false; }
+      return true;
+    }
+
+    function generateRoomCode(len = 4) {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let res = "";
-      for (let i = 0; i < len; i++) res += chars[Math.floor(Math.random() * chars.length)];
-      return res;
+      let r = "";
+      for (let i = 0; i < len; i++) r += chars[Math.floor(Math.random() * chars.length)];
+      return r;
+    }
+
+    function generateSecretCode(isDelacroix) {
+      const digits = "0123456789";
+      const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let nDigits, nLetters;
+      if (isDelacroix) { nDigits = 3; nLetters = 3; }
+      else if (Math.random() < 0.5) { nDigits = 3; nLetters = 2; }
+      else { nDigits = 2; nLetters = 3; }
+
+      const arr = [];
+      for (let i = 0; i < nDigits; i++) arr.push(digits[Math.floor(Math.random() * digits.length)]);
+      for (let i = 0; i < nLetters; i++) arr.push(letters[Math.floor(Math.random() * letters.length)]);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.join("");
+    }
+
+    function mutateCharAt(code, idx) {
+      const oldC = code[idx];
+      const pool = /\d/.test(oldC) ? "0123456789" : "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let nextC = oldC;
+      while (nextC === oldC) nextC = pool[Math.floor(Math.random() * pool.length)];
+      return code.substring(0, idx) + nextC + code.substring(idx + 1);
+    }
+
+    function getChar(charId) { return CHARACTERS.find(c => c.id === charId); }
+
+    function formatPublicCode(code, revealed = []) {
+      if (!code) return "-----";
+      return code.split("").map((ch, i) => revealed.includes(i) ? ch : "•").join(" ");
     }
 
     function showView(viewId) {
-      ["view-home", "view-lobby", "view-intro", "view-characters", "view-game-ready"].forEach(id => {
+      ["view-home", "view-lobby", "view-intro", "view-characters", "view-notary",
+       "view-prep", "view-enigma", "view-game", "view-results"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
       document.getElementById("top-bar").classList.toggle("hidden", viewId === "view-home");
     }
+
+    window.closeModal = function(id) { document.getElementById(id).classList.add("hidden"); };
 
     function saveSession(s) {
       session = s;
@@ -603,21 +803,31 @@
       location.reload();
     };
 
-    // --- CREAZIONE & JOIN STANZA ---
+    async function addLog(msg) {
+      await push(ref(db, `rooms/${session.roomCode}/logs`), { msg, ts: Date.now() });
+    }
+
+    async function addPrivateClue(playerId, text) {
+      await push(ref(db, `rooms/${session.roomCode}/players/${playerId}/clues`), { text, ts: Date.now() });
+    }
+
+    // =========================================================
+    // CREAZIONE, JOIN & RICONNESSIONE
+    // =========================================================
     window.createRoom = async function() {
+      if (!requireDb()) return;
       const pin = document.getElementById("admin-pin").value.trim();
-      if (!pin) return alert("Inserisci un PIN Regia per proteggere e riprendere la stanza.");
-      const roomCode = generateCode(4);
+      if (!pin) return alert("Inserisci un PIN Regia.");
+      const roomCode = generateRoomCode(4);
       await set(ref(db, `rooms/${roomCode}`), {
-        adminPin: pin,
-        phase: "lobby",
-        createdAt: Date.now()
+        adminPin: pin, phase: "lobby", turn: 0, showStandings: false, createdAt: Date.now()
       });
       saveSession({ roomCode, role: "admin" });
       subscribeToRoom(roomCode);
     };
 
     window.rejoinAsAdmin = async function() {
+      if (!requireDb()) return;
       const roomCode = document.getElementById("rejoin-admin-room").value.trim().toUpperCase();
       const pin = document.getElementById("admin-pin").value.trim();
       if (!roomCode || !pin) return alert("Inserisci Codice Stanza e PIN Regia.");
@@ -629,6 +839,7 @@
     };
 
     window.joinAsPlayer = async function() {
+      if (!requireDb()) return;
       const roomCode = document.getElementById("join-room").value.trim().toUpperCase();
       const name = document.getElementById("join-name").value.trim();
       if (!roomCode || !name) return alert("Inserisci Codice Stanza e il tuo Nome.");
@@ -638,7 +849,6 @@
       const data = snap.val();
       const players = data.players || {};
 
-      // Controlla se il giocatore esiste già (riconnessione da altro browser/telefono)
       let existingId = Object.keys(players).find(id => players[id].name.toLowerCase() === name.toLowerCase());
       if (existingId) {
         saveSession({ roomCode, role: "player", playerId: existingId, name: players[existingId].name });
@@ -646,22 +856,18 @@
         return;
       }
 
-      if (data.phase !== "lobby") return alert("La partita è già iniziata. Se eri già dentro, usa esattamente il tuo nome precedente.");
-      if (Object.keys(players).length >= 12) return alert("La stanza ha già raggiunto il massimo di 12 giocatori.");
+      if (data.phase !== "lobby") return alert("Partita già iniziata. Per rientrare usa esattamente il nome inserito in lobby.");
+      if (Object.keys(players).length >= 12) return alert("Massimo 12 giocatori raggiunto.");
 
       const playerId = "pl_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
       await set(ref(db, `rooms/${roomCode}/players/${playerId}`), {
-        name,
-        ready: false,
-        letterRead: false,
-        characterId: null,
-        online: true
+        name, ready: false, letterRead: false, characterId: null, online: true,
+        alive: true, enigmaStep: 0, code: "", revealedIndices: [], abilityUses: 0
       });
       saveSession({ roomCode, role: "player", playerId, name });
       subscribeToRoom(roomCode);
     };
 
-    // --- LISTENER FIREBASE ---
     function subscribeToRoom(roomCode) {
       document.getElementById("session-info").textContent =
         `Stanza: ${roomCode} (${session.role === "admin" ? "Regia" : session.name})`;
@@ -673,152 +879,1017 @@
       }
 
       onValue(ref(db, `rooms/${roomCode}`), (snap) => {
-        if (!snap.exists()) {
-          alert("La stanza è stata chiusa.");
-          window.leaveSession();
-          return;
-        }
+        if (!snap.exists()) { alert("La stanza è stata chiusa."); window.leaveSession(); return; }
         roomData = snap.val();
         render();
       });
     }
 
-    // --- RENDERING STATI ---
+    // =========================================================
+    // RENDERING PRINCIPALE
+    // =========================================================
     function render() {
       const phase = roomData.phase;
       const players = roomData.players || {};
       const playerIds = Object.keys(players);
+      const inGamePhases = ["prep", "enigma", "game", "results"].includes(phase);
 
-      if (phase === "lobby") {
-        showView("view-lobby");
-        document.getElementById("lobby-room-code").textContent = session.roomCode;
-        const list = document.getElementById("lobby-player-list");
-        list.innerHTML = playerIds.length === 0
-          ? `<li style="text-align:center; color:#9e8c78; padding:12px;">In attesa dei giocatori...</li>`
-          : playerIds.map(id => {
-              const p = players[id];
-              return `<li class="player-item ${p.ready ? 'ready' : ''}">
-                <span>${p.name} ${p.online ? '' : '<small style="color:#c97a7a;">(offline)</small>'}</span>
-                <span class="status-pill ${p.ready ? 'pill-ready' : 'pill-wait'}">${p.ready ? 'Pronto' : 'In attesa'}</span>
-              </li>`;
-            }).join("");
-
-        document.getElementById("lobby-player-controls").classList.toggle("hidden", session.role !== "player");
-        document.getElementById("lobby-admin-controls").classList.toggle("hidden", session.role !== "admin");
-
-        if (session.role === "player" && players[session.playerId]) {
-          const isReady = players[session.playerId].ready;
-          const btn = document.getElementById("btn-toggle-ready");
-          btn.textContent = isReady ? "Annulla Pronto" : "Sono Pronto";
-          btn.className = isReady ? "btn-outline" : "btn-green";
-        }
-        if (session.role === "admin") {
-          const allReady = playerIds.length > 0 && playerIds.every(id => players[id].ready);
-          const btn = document.getElementById("btn-start-intro");
-          btn.disabled = !allReady;
-          btn.textContent = allReady ? "Avvia Introduzione (Busta)" : `In attesa che siano tutti pronti (${playerIds.filter(id => players[id].ready).length}/${playerIds.length})`;
-        }
+      // HUD Giocatore
+      const hud = document.getElementById("player-hud");
+      if (session.role === "player" && inGamePhases && players[session.playerId]) {
+        const me = players[session.playerId];
+        const ch = getChar(me.characterId);
+        hud.classList.remove("hidden");
+        document.getElementById("hud-avatar").src = ch ? ch.img : "";
+        document.getElementById("hud-char-name").textContent = ch ? `${me.name} — ${ch.name}` : me.name;
+        document.getElementById("hud-meta").textContent = `Turno ${roomData.turn || 1} • Enigmi: ${me.enigmaStep || 0}/6 • ${me.alive ? "Vivo" : "ELIMINATO"}`;
+        const rev = me.revealedIndices || [];
+        document.getElementById("hud-code-chars").innerHTML = (me.code || "").split("").map((c, i) =>
+          `<div class="code-char ${rev.includes(i) ? 'public' : ''}">${c}</div>`
+        ).join("");
+      } else {
+        hud.classList.add("hidden");
       }
 
-      else if (phase === "intro") {
-        showView("view-intro");
-        document.getElementById("intro-player-view").classList.toggle("hidden", session.role !== "player");
-        document.getElementById("intro-admin-view").classList.toggle("hidden", session.role !== "admin");
+      // Overlay Classifica Pubblica
+      const standingsModal = document.getElementById("modal-standings");
+      standingsModal.classList.toggle("hidden", !roomData.showStandings);
+      if (roomData.showStandings) {
+        const sorted = [...playerIds].sort((a, b) => (players[b].enigmaStep || 0) - (players[a].enigmaStep || 0));
+        document.getElementById("public-standings-list").innerHTML = sorted.map(id => {
+          const p = players[id];
+          const ch = getChar(p.characterId);
+          return `<li class="player-item ${p.alive ? 'ready' : 'dead'}">
+            <span><strong>${p.name}</strong> <small style="color:#cbbba0;">(${ch ? ch.name : '-'})</small></span>
+            <span class="status-pill ${p.alive ? 'pill-ready' : 'pill-dead'}">${p.alive ? `Step ${p.enigmaStep || 0}/6` : 'Eliminato'}</span>
+          </li>`;
+        }).join("");
+        document.getElementById("btn-close-standings-admin").classList.toggle("hidden", session.role !== "admin");
+      }
 
-        if (session.role === "player" && players[session.playerId]) {
-          document.getElementById("intro-wait-msg").classList.toggle("hidden", !players[session.playerId].letterRead);
-        }
-        if (session.role === "admin") {
-          document.getElementById("intro-status-list").innerHTML = playerIds.map(id => {
+      // Console Regia
+      const adminConsole = document.getElementById("admin-console");
+      adminConsole.classList.toggle("hidden", !(session.role === "admin" && inGamePhases));
+      if (session.role === "admin" && inGamePhases) renderAdminConsole(players, playerIds);
+
+      // Gestione viste per fase
+      if (phase === "lobby") renderLobby(players, playerIds);
+      else if (phase === "intro") renderIntro(players, playerIds);
+      else if (phase === "char_preview" || phase === "char_select") renderCharacters(players, playerIds);
+      else if (phase === "notary") {
+        showView("view-notary");
+        document.getElementById("notary-admin-controls").classList.toggle("hidden", session.role !== "admin");
+      }
+      else if (phase === "prep") renderPrep(players, playerIds);
+      else if (phase === "enigma") renderEnigma(players);
+      else if (phase === "game") renderGame(players);
+      else if (phase === "results") renderResults(players, playerIds);
+    }
+
+    function renderLobby(players, playerIds) {
+      showView("view-lobby");
+      document.getElementById("lobby-room-code").textContent = session.roomCode;
+      document.getElementById("lobby-player-list").innerHTML = playerIds.length === 0
+        ? `<li style="text-align:center; color:#9e8c78; padding:12px;">In attesa dei giocatori...</li>`
+        : playerIds.map(id => {
             const p = players[id];
-            return `<li class="player-item ${p.letterRead ? 'ready' : ''}">
-              <span>${p.name}</span>
-              <span class="status-pill ${p.letterRead ? 'pill-ready' : 'pill-wait'}">${p.letterRead ? 'Lettera letta' : 'Busta chiusa'}</span>
+            return `<li class="player-item ${p.ready ? 'ready' : ''}">
+              <span>${p.name} ${p.online ? '' : '<small style="color:#c97a7a;">(offline)</small>'}</span>
+              <span class="status-pill ${p.ready ? 'pill-ready' : 'pill-wait'}">${p.ready ? 'Pronto' : 'In attesa'}</span>
             </li>`;
           }).join("");
-        }
+
+      document.getElementById("lobby-player-controls").classList.toggle("hidden", session.role !== "player");
+      document.getElementById("lobby-admin-controls").classList.toggle("hidden", session.role !== "admin");
+
+      if (session.role === "player" && players[session.playerId]) {
+        const isReady = players[session.playerId].ready;
+        const btn = document.getElementById("btn-toggle-ready");
+        btn.textContent = isReady ? "Annulla Pronto" : "Sono Pronto";
+        btn.className = isReady ? "btn-outline" : "btn-green";
       }
-
-      else if (phase === "char_preview" || phase === "char_select") {
-        showView("view-characters");
-        const banner = document.getElementById("char-banner");
-        const title = document.getElementById("char-banner-title");
-        const sub = document.getElementById("char-banner-sub");
-        banner.classList.remove("my-turn");
-
-        const turnOrder = roomData.turnOrder || [];
-        const currentIdx = roomData.currentTurnIndex || 0;
-        const allPicked = phase === "char_select" && currentIdx >= turnOrder.length;
-        const currentPlayerId = !allPicked ? turnOrder[currentIdx] : null;
-
-        if (phase === "char_preview") {
-          title.textContent = "Presentazione dei Personaggi";
-          sub.textContent = "Tocca un ritratto per leggere storia e abilità mentre la Regia presenta gli invitati.";
-        } else if (allPicked) {
-          title.textContent = "Tutti i personaggi sono stati scelti!";
-          sub.textContent = "In attesa che la Regia dia il via alla serata...";
-        } else {
-          const currentName = players[currentPlayerId]?.name || "...";
-          if (session.role === "player" && session.playerId === currentPlayerId) {
-            banner.classList.add("my-turn");
-            title.textContent = "È il TUO turno!";
-            sub.textContent = "Tocca un personaggio disponibile per leggere i dettagli e sceglierlo.";
-          } else {
-            title.textContent = `Turno di ${currentName}`;
-            sub.textContent = "Puoi comunque cliccare i ritratti per consultare storie e abilità.";
-          }
-        }
-
-        // Controlli Regia
-        const adminBox = document.getElementById("char-admin-controls");
-        adminBox.classList.toggle("hidden", session.role !== "admin");
-        if (session.role === "admin") {
-          document.getElementById("btn-start-draft").classList.toggle("hidden", phase !== "char_preview");
-          document.getElementById("btn-start-game").classList.toggle("hidden", !allPicked);
-        }
-
-        // Griglia 6x2
-        const takenMap = {};
-        playerIds.forEach(id => {
-          if (players[id].characterId) takenMap[players[id].characterId] = players[id].name;
-        });
-
-        document.getElementById("char-grid").innerHTML = CHARACTERS.map(c => {
-          const owner = takenMap[c.id];
-          return `<div class="char-card ${owner ? 'taken' : ''}" onclick="openCharModal('${c.id}')">
-            <div class="char-circle"><img src="${c.img}" alt="${c.name}" /></div>
-            ${owner ? `<div class="taken-badge">${owner}</div>` : ''}
-            <div class="char-name">${c.name}</div>
-          </div>`;
-        }).join("");
+      if (session.role === "admin") {
+        const allReady = playerIds.length > 0 && playerIds.every(id => players[id].ready);
+        const btn = document.getElementById("btn-start-intro");
+        btn.disabled = !allReady;
+        btn.textContent = allReady ? "Avvia Introduzione (Busta)" : `In attesa di tutti (${playerIds.filter(id => players[id].ready).length}/${playerIds.length})`;
       }
+    }
 
-      else if (phase === "game_ready") {
-        showView("view-game-ready");
-        document.getElementById("final-roster-list").innerHTML = playerIds.map(id => {
+    function renderIntro(players, playerIds) {
+      showView("view-intro");
+      document.getElementById("intro-player-view").classList.toggle("hidden", session.role !== "player");
+      document.getElementById("intro-admin-view").classList.toggle("hidden", session.role !== "admin");
+      if (session.role === "player" && players[session.playerId]) {
+        document.getElementById("intro-wait-msg").classList.toggle("hidden", !players[session.playerId].letterRead);
+      }
+      if (session.role === "admin") {
+        document.getElementById("intro-status-list").innerHTML = playerIds.map(id => {
           const p = players[id];
-          const ch = CHARACTERS.find(c => c.id === p.characterId);
-          return `<li class="player-item ready">
-            <span><strong>${p.name}</strong></span>
-            <span style="color:var(--gold); font-size:0.85rem;">${ch ? ch.name : '-'}</span>
+          return `<li class="player-item ${p.letterRead ? 'ready' : ''}">
+            <span>${p.name}</span>
+            <span class="status-pill ${p.letterRead ? 'pill-ready' : 'pill-wait'}">${p.letterRead ? 'Lettera letta' : 'Busta chiusa'}</span>
           </li>`;
         }).join("");
       }
     }
 
-    // --- AZIONI LOBBY & INTRO ---
+    function renderCharacters(players, playerIds) {
+      showView("view-characters");
+      const phase = roomData.phase;
+      const banner = document.getElementById("char-banner");
+      const title = document.getElementById("char-banner-title");
+      const sub = document.getElementById("char-banner-sub");
+      banner.classList.remove("my-turn");
+
+      const turnOrder = roomData.turnOrder || [];
+      const currentIdx = roomData.currentTurnIndex || 0;
+      const allPicked = phase === "char_select" && currentIdx >= turnOrder.length;
+      const currentPlayerId = !allPicked ? turnOrder[currentIdx] : null;
+
+      if (phase === "char_preview") {
+        title.textContent = "Presentazione dei Personaggi";
+        sub.textContent = "Tocca un ritratto per leggere storia e abilità mentre la Regia presenta gli invitati.";
+      } else if (allPicked) {
+        title.textContent = "Tutti i personaggi sono stati scelti!";
+        sub.textContent = "In attesa che la Regia avvii la lettura del testamento...";
+      } else {
+        const currentName = players[currentPlayerId]?.name || "...";
+        if (session.role === "player" && session.playerId === currentPlayerId) {
+          banner.classList.add("my-turn");
+          title.textContent = "È il TUO turno!";
+          sub.textContent = "Tocca un personaggio disponibile per leggere i dettagli e sceglierlo.";
+        } else {
+          title.textContent = `Turno di ${currentName}`;
+          sub.textContent = "Puoi comunque cliccare i ritratti per consultare storie e abilità.";
+        }
+      }
+
+      document.getElementById("char-admin-controls").classList.toggle("hidden", session.role !== "admin");
+      if (session.role === "admin") {
+        document.getElementById("btn-start-draft").classList.toggle("hidden", phase !== "char_preview");
+        document.getElementById("btn-start-notary").classList.toggle("hidden", !allPicked);
+      }
+
+      const takenMap = {};
+      playerIds.forEach(id => { if (players[id].characterId) takenMap[players[id].characterId] = players[id].name; });
+      document.getElementById("char-grid").innerHTML = CHARACTERS.map(c => {
+        const owner = takenMap[c.id];
+        return `<div class="char-card ${owner ? 'taken' : ''}" onclick="openCharModal('${c.id}')">
+          <div class="char-circle"><img src="${c.img}" alt="${c.name}" /></div>
+          ${owner ? `<div class="taken-badge">${owner}</div>` : ''}
+          <div class="char-name">${c.name}</div>
+        </div>`;
+      }).join("");
+    }
+
+    // =========================================================
+    // FASE PREPARATORIA & ABILITÀ
+    // =========================================================
+    function renderPrep(players, playerIds) {
+      showView("view-prep");
+      document.getElementById("prep-title").textContent = `Turno ${roomData.turn || 1} — Fase Preparatoria`;
+      const box = document.getElementById("prep-ability-box");
+
+      if (session.role !== "player") {
+        box.innerHTML = `<p style="color:#cbbba0;">I giocatori stanno decidendo se attivare le abilità di Fase Preparatoria.</p>`;
+        return;
+      }
+
+      const me = players[session.playerId];
+      if (!me || !me.alive) {
+        box.innerHTML = `<p style="color:#d88;">Sei stato eliminato dalla tenuta.</p>`;
+        return;
+      }
+
+      const cid = me.characterId;
+      const uses = me.abilityUses || 0;
+      const turnUsed = me.lastPrepAbilityTurn === roomData.turn;
+      const others = playerIds.filter(id => id !== session.playerId && players[id].alive);
+      const otherOpts = others.map(id => `<option value="${id}">${players[id].name} (${getChar(players[id].characterId)?.name})</option>`).join("");
+
+      if (cid === "p1") { // Finch (1x)
+        box.innerHTML = uses >= 1
+          ? `<p style="color:#cbbba0;">Hai già usato la tua abilità di algebra in questa partita.</p>`
+          : `<p style="margin-bottom:8px;"><strong>Abilità (1x partita):</strong> Scopri tutti i caratteri numerici del codice di un giocatore.</p>
+             <select id="ab-target">${otherOpts}</select>
+             <button class="btn-gold" onclick="useFinchAbility()">Rivela Numeri del Bersaglio</button>`;
+      }
+      else if (cid === "p2") { // Fiona (1x)
+        box.innerHTML = uses >= 1
+          ? `<p style="color:#cbbba0;">Hai già cambiato 2 caratteri del tuo codice in questa partita.</p>`
+          : `<p style="margin-bottom:8px;"><strong>Abilità (1x partita):</strong> Cambia 2 caratteri casuali del tuo codice (rimuovendoli anche se erano pubblici).</p>
+             <button class="btn-gold" onclick="useFionaAbility()">Cambia 2 Caratteri del mio Codice</button>`;
+      }
+      else if (cid === "p3") { // von Falkenberg (3x)
+        box.innerHTML = uses >= 3
+          ? `<p style="color:#cbbba0;">Hai esaurito i 3 utilizzi della tua abilità.</p>`
+          : turnUsed
+          ? `<p style="color:#81c784;">Hai già usato l'abilità in questo turno (${uses}/3).</p>`
+          : `<p style="margin-bottom:8px;"><strong>Abilità (${3 - uses} rimasti):</strong> Scopri privatamente 1 carattere non ancora rivelato di un giocatore.</p>
+             <select id="ab-target">${otherOpts}</select>
+             <button class="btn-gold" onclick="useFalkenbergAbility()">Indaga 1 Carattere</button>`;
+      }
+      else if (cid === "p9") { // Takahashi (15% ogni turno)
+        box.innerHTML = turnUsed
+          ? `<p style="color:#cbbba0;">Hai già cercato un manufatto in questo turno.</p>`
+          : `<p style="margin-bottom:8px;"><strong>Abilità (ogni turno, 15%):</strong> Cerca un manufatto antico per cambiare 1 carattere del tuo codice.</p>
+             <button class="btn-gold" onclick="useTakahashiAbility()">Cerca Manufatto (15%)</button>`;
+      }
+      else if (cid === "p10") { // Mei-Ling (scommessa ogni turno)
+        const currentBet = roomData.bets && roomData.bets[session.playerId];
+        box.innerHTML = currentBet
+          ? `<p style="color:#81c784;">Scommessa piazzata su <strong>${players[currentBet]?.name}</strong> per questo turno!</p>`
+          : `<p style="margin-bottom:8px;"><strong>Scommessa di Turno:</strong> Scegli un avversario su cui scommettere per il gioco di questo turno.</p>
+             <select id="ab-target">${otherOpts}</select>
+             <button class="btn-gold" onclick="useMeiLingBet()">Piazza Scommessa</button>`;
+      }
+      else if (cid === "p11") { // Morozov (1x)
+        box.innerHTML = uses >= 1
+          ? `<p style="color:#cbbba0;">I venti del Nord hanno già soffiato in questa partita.</p>`
+          : `<p style="margin-bottom:8px;"><strong>Abilità (1x partita):</strong> Cambia 1 carattere casuale nel codice di TUTTI i giocatori vivi.</p>
+             <button class="btn-crimson" onclick="useMorozovAbility()">Scatena i Venti del Nord</button>`;
+      }
+      else {
+        box.innerHTML = `<p style="color:#cbbba0;">La tua abilità (<em>${getChar(cid)?.ability}</em>) è passiva o si attiva nelle fasi successive. Attendi l'avvio dell'Enigma!</p>`;
+      }
+    }
+
+    window.useFinchAbility = async function() {
+      const targetId = document.getElementById("ab-target").value;
+      const target = roomData.players[targetId];
+      const masked = target.code.split("").map(c => /\d/.test(c) ? c : "_").join(" ");
+      await addPrivateClue(session.playerId, `Algebra su ${target.name}: i numeri sono [ ${masked} ]`);
+      await update(ref(db, `rooms/${session.roomCode}/players/${session.playerId}`), { abilityUses: 1, lastPrepAbilityTurn: roomData.turn });
+      await addLog(`Prof. Finch ha usato la sua abilità di algebra.`);
+      alert(`Numeri di ${target.name}: ${masked}\n(Salvato nel tuo Taccuino)`);
+    };
+
+    window.useFionaAbility = async function() {
+      const me = roomData.players[session.playerId];
+      let code = me.code;
+      let rev = [...(me.revealedIndices || [])];
+      const idxs = [...Array(code.length).keys()].sort(() => Math.random() - 0.5).slice(0, 2);
+      idxs.forEach(i => { code = mutateCharAt(code, i); rev = rev.filter(r => r !== i); });
+      await update(ref(db, `rooms/${session.roomCode}/players/${session.playerId}`), {
+        code, revealedIndices: rev, abilityUses: 1, lastPrepAbilityTurn: roomData.turn
+      });
+      await addLog(`Lady Fiona ha modificato 2 caratteri del proprio codice.`);
+      alert(`Nuovo codice: ${code}`);
+    };
+
+    window.useFalkenbergAbility = async function() {
+      const targetId = document.getElementById("ab-target").value;
+      const target = roomData.players[targetId];
+      const rev = target.revealedIndices || [];
+      const hiddenIdxs = [...Array(target.code.length).keys()].filter(i => !rev.includes(i));
+      if (hiddenIdxs.length === 0) return alert("Il codice di questo giocatore è già interamente pubblico!");
+      const pick = hiddenIdxs[Math.floor(Math.random() * hiddenIdxs.length)];
+      const ch = target.code[pick];
+      await addPrivateClue(session.playerId, `Indagine su ${target.name}: posizione ${pick + 1} = "${ch}"`);
+      const uses = (roomData.players[session.playerId].abilityUses || 0) + 1;
+      await update(ref(db, `rooms/${session.roomCode}/players/${session.playerId}`), { abilityUses: uses, lastPrepAbilityTurn: roomData.turn });
+      await addLog(`Barone von Falkenberg ha indagato un carattere (${uses}/3).`);
+      alert(`Hai scoperto la posizione ${pick + 1} di ${target.name}: "${ch}"\n(Salvato nel tuo Taccuino)`);
+    };
+
+    window.useTakahashiAbility = async function() {
+      const me = roomData.players[session.playerId];
+      const found = Math.random() < 0.15;
+      const updates = { lastPrepAbilityTurn: roomData.turn };
+      if (found) {
+        const idx = Math.floor(Math.random() * me.code.length);
+        updates.code = mutateCharAt(me.code, idx);
+        updates.revealedIndices = (me.revealedIndices || []).filter(r => r !== idx);
+        await addLog(`Visconte Takahashi ha trovato un manufatto e cambiato 1 carattere!`);
+        alert(`Manufatto trovato! Il tuo nuovo codice è: ${updates.code}`);
+      } else {
+        alert("Nessun manufatto trovato in questo turno. Ritenta al prossimo!");
+      }
+      await update(ref(db, `rooms/${session.roomCode}/players/${session.playerId}`), updates);
+    };
+
+    window.useMeiLingBet = async function() {
+      const targetId = document.getElementById("ab-target").value;
+      await set(ref(db, `rooms/${session.roomCode}/bets/${session.playerId}`), targetId);
+      await addLog(`Mei-Ling Zhou ha piazzato una scommessa segreta per questo turno.`);
+    };
+
+    window.useMorozovAbility = async function() {
+      if (!confirm("Cambiare 1 carattere casuale a TUTTI i giocatori vivi?")) return;
+      const updates = {};
+      Object.entries(roomData.players || {}).forEach(([id, p]) => {
+        if (!p.alive || !p.code) return;
+        const idx = Math.floor(Math.random() * p.code.length);
+        updates[`players/${id}/code`] = mutateCharAt(p.code, idx);
+        updates[`players/${id}/revealedIndices`] = (p.revealedIndices || []).filter(r => r !== idx);
+      });
+      updates[`players/${session.playerId}/abilityUses`] = 1;
+      updates[`players/${session.playerId}/lastPrepAbilityTurn`] = roomData.turn;
+      await update(ref(db, `rooms/${session.roomCode}`), updates);
+      await addLog(`Principe Morozov ha scatenato i Venti del Nord: 1 carattere casuale è cambiato per tutti!`);
+      alert("Fatto! Tutti i codici hanno subito la modifica di un carattere.");
+    };
+
+    // =========================================================
+    // FASE ENIGMA (90 SECONDI)
+    // =========================================================
+    function startCountdown(elId, endTs, onEnd) {
+      if (timerInterval) clearInterval(timerInterval);
+      const el = document.getElementById(elId);
+      function tick() {
+        const rem = Math.max(0, Math.ceil((endTs - Date.now()) / 1000));
+        const m = String(Math.floor(rem / 60)).padStart(2, "0");
+        const s = String(rem % 60).padStart(2, "0");
+        el.textContent = `${m}:${s}`;
+        el.classList.toggle("urgent", rem <= 15);
+        if (rem <= 0) {
+          clearInterval(timerInterval);
+          if (onEnd) onEnd();
+        }
+      }
+      tick();
+      timerInterval = setInterval(tick, 500);
+    }
+
+    function renderEnigma(players) {
+      showView("view-enigma");
+      const endTs = roomData.enigmaEndTs || Date.now();
+      startCountdown("enigma-timer", endTs);
+
+      const area = document.getElementById("enigma-player-area");
+      if (session.role !== "player" || !players[session.playerId]?.alive) {
+        area.classList.add("hidden");
+        return;
+      }
+      area.classList.remove("hidden");
+      const me = players[session.playerId];
+      const solved = roomData.enigmaSolved && roomData.enigmaSolved[session.playerId];
+      const expired = Date.now() >= endTs;
+
+      document.getElementById("enigma-input-group").classList.toggle("hidden", solved || expired);
+      const fb = document.getElementById("enigma-feedback");
+      if (solved) {
+        fb.style.color = "#81c784";
+        fb.textContent = "Enigma risolto! Sei avanzato allo step successivo.";
+      } else if (expired) {
+        fb.style.color = "#e57373";
+        fb.textContent = "Tempo scaduto! Attendi che la Regia avvii il Gioco.";
+      }
+
+      const btnCompass = document.getElementById("btn-toussaint-compass");
+      btnCompass.classList.toggle("hidden", !(me.characterId === "p7" && (me.abilityUses || 0) < 1 && !solved && !expired));
+    }
+
+    window.submitEnigmaAnswer = async function() {
+      if (Date.now() >= (roomData.enigmaEndTs || 0)) return alert("Tempo scaduto!");
+      const val = document.getElementById("enigma-answer").value.trim();
+      const fb = document.getElementById("enigma-feedback");
+      if (val === ENIGMA_1_ANSWER) {
+        const me = roomData.players[session.playerId];
+        await update(ref(db, `rooms/${session.roomCode}`), {
+          [`enigmaSolved/${session.playerId}`]: true,
+          [`players/${session.playerId}/enigmaStep`]: (me.enigmaStep || 0) + 1
+        });
+        await addLog(`${me.name} ha risolto l'Enigma 1!`);
+      } else {
+        fb.style.color = "#ef9a9a";
+        fb.textContent = "Risposta errata, riprova!";
+      }
+    };
+
+    window.useToussaintCompass = async function() {
+      const me = roomData.players[session.playerId];
+      await update(ref(db, `rooms/${session.roomCode}`), {
+        [`enigmaSolved/${session.playerId}`]: true,
+        [`players/${session.playerId}/enigmaStep`]: (me.enigmaStep || 0) + 1,
+        [`players/${session.playerId}/abilityUses`]: 1
+      });
+      await addLog(`Capitano Toussaint ha usato la sua bussola per risolvere l'enigma!`);
+    };
+
+    // =========================================================
+    // FASE GIOCO — PUZZLE 7x6 (CENTRO = SPOSTA, ESTREMITÀ = RUOTA)
+    // =========================================================
+    const BOARD_COLS = 7, BOARD_ROWS = 6;
+    const BASE_PIECES = [
+      { id: "A", color: "#c0392b", cells: [[0,0],[0,1],[0,2],[1,0],[2,0]] },
+      { id: "B", color: "#2980b9", cells: [[-1,0],[-1,1],[0,-1],[0,0],[0,1]] },
+      { id: "C", color: "#27ae60", cells: [[-2,0],[-2,1],[-1,0],[0,-1],[0,0],[1,-1]] },
+      { id: "D", color: "#d35400", cells: [[-1,0],[0,0],[0,1],[0,2],[1,0]] },
+      { id: "E", color: "#8e44ad", cells: [[-2,0],[-1,0],[0,-1],[0,0],[1,-1],[1,0]] },
+      { id: "F", color: "#16a085", cells: [[-1,0],[0,0],[1,0],[1,1]] },
+      { id: "G", color: "#b7950b", cells: [[-1,0],[-1,1],[0,-1],[0,0],[1,0]] },
+      { id: "H", color: "#6c5ce7", cells: [[-1,-1],[-1,0],[0,-1],[0,0],[0,1],[0,2]] }
+    ];
+
+    let puzzleState = [];
+    let cellSize = 42;
+    let trayCellSize = 22;
+    let dragging = null; // { piece, originBoardPos, pointerId }
+    let puzzleStartTs = 0;
+    let puzzleFinished = false;
+
+    function rotateCellsCW(cells) {
+      return cells.map(([r, c]) => [c, -r]);
+    }
+
+    function initPuzzle() {
+      const containerW = Math.min(window.innerWidth - 56, 460);
+      cellSize = Math.floor(containerW / BOARD_COLS);
+      puzzleFinished = false;
+      puzzleStartTs = roomData.gameStartTs || Date.now();
+
+      puzzleState = BASE_PIECES.map(p => {
+        // Rotazione iniziale casuale (0..3) per rendere la sfida vera
+        let cells = p.cells.map(x => [...x]);
+        const rot = Math.floor(Math.random() * 4);
+        for (let k = 0; k < rot; k++) cells = rotateCellsCW(cells);
+        return { id: p.id, color: p.color, cells, boardPos: null };
+      });
+      renderPuzzleDOM();
+    }
+
+    function getOccupiedMap(excludeId = null) {
+      const map = new Set();
+      puzzleState.forEach(p => {
+        if (!p.boardPos || p.id === excludeId) return;
+        p.cells.forEach(([dr, dc]) => map.add(`${p.boardPos.r + dr},${p.boardPos.c + dc}`));
+      });
+      return map;
+    }
+
+    function canPlace(piece, r, c, excludeId = piece.id) {
+      const occ = getOccupiedMap(excludeId);
+      return piece.cells.every(([dr, dc]) => {
+        const nr = r + dr, nc = c + dc;
+        return nr >= 0 && nr < BOARD_ROWS && nc >= 0 && nc < BOARD_COLS && !occ.has(`${nr},${nc}`);
+      });
+    }
+
+    function countPlacedCells() {
+      return puzzleState.reduce((sum, p) => sum + (p.boardPos ? p.cells.length : 0), 0);
+    }
+
+    function renderPuzzleDOM() {
+      const board = document.getElementById("puzzle-board");
+      const tray = document.getElementById("puzzle-tray");
+      board.style.width = `${BOARD_COLS * cellSize}px`;
+      board.style.height = `${BOARD_ROWS * cellSize}px`;
+      board.innerHTML = "";
+      tray.innerHTML = "";
+
+      // Griglia di sfondo
+      for (let r = 0; r < BOARD_ROWS; r++) {
+        for (let c = 0; c < BOARD_COLS; c++) {
+          const bg = document.createElement("div");
+          bg.className = "board-cell";
+          bg.style.width = `${cellSize}px`;
+          bg.style.height = `${cellSize}px`;
+          bg.style.left = `${c * cellSize}px`;
+          bg.style.top = `${r * cellSize}px`;
+          board.appendChild(bg);
+        }
+      }
+
+      // Pezzi posizionati sulla board
+      puzzleState.forEach(piece => {
+        if (!piece.boardPos) return;
+        piece.cells.forEach(([dr, dc]) => {
+          const isPivot = dr === 0 && dc === 0;
+          const el = document.createElement("div");
+          el.className = `p-cell ${isPivot ? "pivot" : ""}`;
+          el.style.width = `${cellSize - 2}px`;
+          el.style.height = `${cellSize - 2}px`;
+          el.style.left = `${(piece.boardPos.c + dc) * cellSize + 1}px`;
+          el.style.top = `${(piece.boardPos.r + dr) * cellSize + 1}px`;
+          el.style.background = piece.color;
+          el.onpointerdown = (e) => handlePiecePointerDown(e, piece, isPivot);
+          board.appendChild(el);
+        });
+      });
+
+      // Pezzi nel vassoio
+      puzzleState.forEach(piece => {
+        if (piece.boardPos) return;
+        const minR = Math.min(...piece.cells.map(x => x[0]));
+        const maxR = Math.max(...piece.cells.map(x => x[0]));
+        const minC = Math.min(...piece.cells.map(x => x[1]));
+        const maxC = Math.max(...piece.cells.map(x => x[1]));
+        const w = (maxC - minC + 1) * trayCellSize;
+        const h = (maxR - minR + 1) * trayCellSize;
+
+        const slot = document.createElement("div");
+        slot.className = "tray-slot";
+        slot.style.width = `${w + 8}px`;
+        slot.style.height = `${h + 8}px`;
+
+        piece.cells.forEach(([dr, dc]) => {
+          const isPivot = dr === 0 && dc === 0;
+          const el = document.createElement("div");
+          el.className = `p-cell ${isPivot ? "pivot" : ""}`;
+          el.style.width = `${trayCellSize - 2}px`;
+          el.style.height = `${trayCellSize - 2}px`;
+          el.style.left = `${(dc - minC) * trayCellSize + 5}px`;
+          el.style.top = `${(dr - minR) * trayCellSize + 5}px`;
+          el.style.background = piece.color;
+          el.onpointerdown = (e) => handlePiecePointerDown(e, piece, isPivot);
+          slot.appendChild(el);
+        });
+        tray.appendChild(slot);
+      });
+
+      const placed = countPlacedCells();
+      document.getElementById("puzzle-status").textContent = puzzleFinished
+        ? "Mosaico completato! Risultato inviato."
+        : `Caselle coperte: ${placed} / 42`;
+    }
+
+    function handlePiecePointerDown(e, piece, isPivot) {
+      if (puzzleFinished || Date.now() >= (roomData.gameEndTs || 0)) return;
+      e.preventDefault();
+
+      // Tocco su un'estremità -> RUOTA 90° in senso orario
+      if (!isPivot) {
+        const rotated = rotateCellsCW(piece.cells);
+        if (!piece.boardPos) {
+          piece.cells = rotated;
+          renderPuzzleDOM();
+          return;
+        }
+        // Se è sulla board, prova a ruotare sul posto (con piccolo wall-kick di ±1)
+        const testPiece = { ...piece, cells: rotated };
+        const kicks = [[0,0],[0,1],[0,-1],[1,0],[-1,0]];
+        let placed = false;
+        for (const [kr, kc] of kicks) {
+          if (canPlace(testPiece, piece.boardPos.r + kr, piece.boardPos.c + kc, piece.id)) {
+            piece.cells = rotated;
+            piece.boardPos = { r: piece.boardPos.r + kr, c: piece.boardPos.c + kc };
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          piece.cells = rotated;
+          piece.boardPos = null; // se non ci sta ruotato, torna nel vassoio
+        }
+        renderPuzzleDOM();
+        checkPuzzleProgress();
+        return;
+      }
+
+      // Tocco sul centro (perno dorato) -> TRASCINA / SPOSTA
+      dragging = { piece, originBoardPos: piece.boardPos ? { ...piece.boardPos } : null };
+      piece.boardPos = null;
+      renderPuzzleDOM();
+      drawDragGhost(e.clientX, e.clientY);
+
+      window.addEventListener("pointermove", onPuzzlePointerMove, { passive: false });
+      window.addEventListener("pointerup", onPuzzlePointerUp);
+    }
+
+    function drawDragGhost(clientX, clientY) {
+      if (!dragging) return;
+      const ghost = document.getElementById("drag-ghost-piece");
+      ghost.classList.remove("hidden");
+      ghost.innerHTML = "";
+      dragging.piece.cells.forEach(([dr, dc]) => {
+        const isPivot = dr === 0 && dc === 0;
+        const el = document.createElement("div");
+        el.className = `p-cell ${isPivot ? "pivot" : ""}`;
+        el.style.width = `${cellSize - 2}px`;
+        el.style.height = `${cellSize - 2}px`;
+        el.style.left = `${clientX + dc * cellSize - cellSize / 2}px`;
+        el.style.top = `${clientY + dr * cellSize - cellSize / 2}px`;
+        el.style.background = dragging.piece.color;
+        ghost.appendChild(el);
+      });
+
+      // Anteprima snap sulla board
+      document.querySelectorAll(".ghost-cell").forEach(x => x.remove());
+      const board = document.getElementById("puzzle-board");
+      const rect = board.getBoundingClientRect();
+      const c = Math.floor((clientX - rect.left) / cellSize);
+      const r = Math.floor((clientY - rect.top) / cellSize);
+
+      if (r >= -1 && r <= BOARD_ROWS && c >= -1 && c <= BOARD_COLS) {
+        const valid = canPlace(dragging.piece, r, c);
+        dragging.piece.cells.forEach(([dr, dc]) => {
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nr >= BOARD_ROWS || nc < 0 || nc >= BOARD_COLS) return;
+          const gc = document.createElement("div");
+          gc.className = `ghost-cell ${valid ? "ghost-valid" : "ghost-invalid"}`;
+          gc.style.width = `${cellSize - 2}px`;
+          gc.style.height = `${cellSize - 2}px`;
+          gc.style.left = `${nc * cellSize + 1}px`;
+          gc.style.top = `${nr * cellSize + 1}px`;
+          board.appendChild(gc);
+        });
+      }
+    }
+
+    function onPuzzlePointerMove(e) {
+      if (!dragging) return;
+      e.preventDefault();
+      drawDragGhost(e.clientX, e.clientY);
+    }
+
+    function onPuzzlePointerUp(e) {
+      if (!dragging) return;
+      window.removeEventListener("pointermove", onPuzzlePointerMove);
+      window.removeEventListener("pointerup", onPuzzlePointerUp);
+      document.getElementById("drag-ghost-piece").classList.add("hidden");
+      document.querySelectorAll(".ghost-cell").forEach(x => x.remove());
+
+      const board = document.getElementById("puzzle-board");
+      const rect = board.getBoundingClientRect();
+      const c = Math.floor((e.clientX - rect.left) / cellSize);
+      const r = Math.floor((e.clientY - rect.top) / cellSize);
+
+      if (canPlace(dragging.piece, r, c)) {
+        dragging.piece.boardPos = { r, c };
+      } else {
+        dragging.piece.boardPos = null; // torna al vassoio
+      }
+      dragging = null;
+      renderPuzzleDOM();
+      checkPuzzleProgress();
+    }
+
+    async function checkPuzzleProgress() {
+      if (session.role !== "player" || puzzleFinished) return;
+      const cells = countPlacedCells();
+      const completed = cells === 42;
+      const timeMs = Date.now() - puzzleStartTs;
+      if (completed) puzzleFinished = true;
+
+      await set(ref(db, `rooms/${session.roomCode}/gameScores/${session.playerId}`), {
+        cells, completed, timeMs: completed ? timeMs : 9999999
+      });
+      if (completed) {
+        renderPuzzleDOM();
+        await addLog(`${session.name} ha completato il Mosaico in ${(timeMs / 1000).toFixed(1)}s!`);
+      }
+    }
+
+    function renderGame(players) {
+      showView("view-game");
+      const endTs = roomData.gameEndTs || Date.now();
+      startCountdown("game-timer", endTs, () => {
+        if (session.role === "player" && !puzzleFinished) checkPuzzleProgress();
+      });
+
+      const isActivePlayer = session.role === "player" && players[session.playerId]?.alive;
+      document.getElementById("puzzle-player-area").classList.toggle("hidden", !isActivePlayer);
+      document.getElementById("puzzle-spectator-msg").classList.toggle("hidden", isActivePlayer);
+
+      if (isActivePlayer && puzzleInitializedForRound !== roomData.gameStartTs) {
+        puzzleInitializedForRound = roomData.gameStartTs;
+        initPuzzle();
+      }
+    }
+
+    // =========================================================
+    // FINE GIOCO, VALERIA, ASTRID & RIVELAZIONI
+    // =========================================================
+    function renderResults(players, playerIds) {
+      showView("view-results");
+      const res = roomData.lastGameResults;
+      if (!res) return;
+
+      document.getElementById("results-summary").textContent = res.note || "Classifica del Gioco 1:";
+      const order = res.ranking || [];
+      const winners = res.winners || [];
+
+      document.getElementById("results-list").innerHTML = order.map((id, idx) => {
+        const p = players[id];
+        if (!p) return "";
+        const isWin = winners.includes(id);
+        const sc = (roomData.gameScores && roomData.gameScores[id]) || { cells: 0, completed: false };
+        const stat = sc.completed ? `${(sc.timeMs / 1000).toFixed(1)}s` : `${sc.cells}/42 caselle`;
+        return `<li class="player-item ${isWin ? 'ready' : ''}">
+          <span><strong>#${idx + 1} ${p.name}</strong> <small style="color:#cbbba0;">(${stat})</small></span>
+          <span class="status-pill ${isWin ? 'pill-ready' : 'pill-dead'}">${isWin ? 'Salvo' : 'Sconfitto'}</span>
+        </li>`;
+      }).join("");
+
+      const box = document.getElementById("post-game-ability-box");
+      box.innerHTML = "";
+      if (session.role !== "player" || res.revelationsApplied) return;
+
+      const me = players[session.playerId];
+      if (!me || !me.alive) return;
+      const isLoser = !winners.includes(session.playerId);
+
+      // Doña Valeria (30% seduzione su un maschio vincitore)
+      if (me.characterId === "p12" && isLoser && !res.valeriaUsed) {
+        const maleWinners = winners.filter(id => getChar(players[id]?.characterId)?.gender === "M");
+        if (maleWinners.length > 0) {
+          const opts = maleWinners.map(id => `<option value="${id}">${players[id].name} (${getChar(players[id].characterId)?.name})</option>`).join("");
+          box.innerHTML = `<div class="card" style="background:#1b120d; border-color:var(--crimson);">
+            <p style="margin-bottom:8px;"><strong>Abilità Doña Valeria (30%):</strong> Tenta di sedurre un personaggio maschio salvo per scambiare il tuo posto in classifica con il suo.</p>
+            <select id="valeria-target">${opts}</select>
+            <button class="btn-crimson" onclick="useValeriaAbility()">Tenta Seduzione (30%)</button>
+          </div>`;
+        }
+      }
+
+      // Dott.ssa Astrid (2x evita rivelazione)
+      if (me.characterId === "p6" && isLoser && (me.abilityUses || 0) < 2 && !res.astridProtected) {
+        box.innerHTML = `<div class="card" style="background:#1b120d; border-color:var(--green);">
+          <p style="margin-bottom:8px;"><strong>Abilità Dott.ssa Astrid (${2 - (me.abilityUses || 0)} rimasti):</strong> Nasconditi ed evita di rivelare un carattere in questo turno.</p>
+          <button class="btn-green" onclick="useAstridAbility()">Evita Rivelazione Codice</button>
+        </div>`;
+      }
+    }
+
+    window.useValeriaAbility = async function() {
+      const targetId = document.getElementById("valeria-target").value;
+      const success = Math.random() < 0.30;
+      const res = roomData.lastGameResults;
+      const updates = { "lastGameResults/valeriaUsed": true };
+
+      if (success) {
+        const newWinners = (res.winners || []).filter(id => id !== targetId);
+        newWinners.push(session.playerId);
+        updates["lastGameResults/winners"] = newWinners;
+        await addLog(`Doña Valeria ha sedotto ${roomData.players[targetId].name} prendendone il posto tra i salvi!`);
+        alert(`Seduzione riuscita! Hai scambiato posto con ${roomData.players[targetId].name}.`);
+      } else {
+        await addLog(`Il tentativo di seduzione di Doña Valeria è fallito.`);
+        alert("Seduzione fallita!");
+      }
+      await update(ref(db, `rooms/${session.roomCode}`), updates);
+    };
+
+    window.useAstridAbility = async function() {
+      const uses = (roomData.players[session.playerId].abilityUses || 0) + 1;
+      await update(ref(db, `rooms/${session.roomCode}`), {
+        "lastGameResults/astridProtected": true,
+        [`players/${session.playerId}/abilityUses`]: uses
+      });
+      await addLog(`Dott.ssa Astrid si è nascosta e non rivelerà alcun carattere in questo turno.`);
+    };
+
+    // =========================================================
+    // ELIMINAZIONE & TACCUINO
+    // =========================================================
+    window.openEliminateModal = function() {
+      const players = roomData.players || {};
+      const me = players[session.playerId];
+      if (!me || !me.alive) return alert("Sei stato eliminato, non puoi eliminare altri giocatori.");
+
+      const targets = Object.keys(players).filter(id => id !== session.playerId && players[id].alive);
+      if (targets.length === 0) return alert("Non ci sono altri giocatori vivi!");
+
+      document.getElementById("elim-target").innerHTML = targets.map(id =>
+        `<option value="${id}">${players[id].name} — ${getChar(players[id].characterId)?.name} (${formatPublicCode(players[id].code, players[id].revealedIndices)})</option>`
+      ).join("");
+      document.getElementById("elim-code").value = "";
+      document.getElementById("elim-feedback").textContent = "";
+      document.getElementById("modal-eliminate").classList.remove("hidden");
+    };
+
+    window.attemptElimination = async function() {
+      const targetId = document.getElementById("elim-target").value;
+      const guess = document.getElementById("elim-code").value.trim().toUpperCase();
+      const target = roomData.players[targetId];
+      const fb = document.getElementById("elim-feedback");
+
+      if (!guess) return;
+      if (guess === target.code) {
+        await update(ref(db, `rooms/${session.roomCode}/players/${targetId}`), { alive: false });
+        await addLog(`ELIMINAZIONE! ${session.name} ha indovinato il codice di ${target.name}!`);
+        fb.style.color = "#81c784";
+        fb.textContent = `Colpo andato a segno! ${target.name} è stato eliminato!`;
+        setTimeout(() => closeModal("modal-eliminate"), 1500);
+      } else {
+        fb.style.color = "#ef9a9a";
+        fb.textContent = "Codice errato!";
+      }
+    };
+
+    window.openNotebookModal = function() {
+      const players = roomData.players || {};
+      document.getElementById("notebook-public-codes").innerHTML = Object.keys(players).map(id => {
+        const p = players[id];
+        return `<div class="player-item ${p.alive ? '' : 'dead'}">
+          <span>${p.name} <small style="color:#cbbba0;">(${getChar(p.characterId)?.name})</small></span>
+          <span style="font-family:'Cinzel',serif; color:var(--gold); letter-spacing:2px;">${formatPublicCode(p.code, p.revealedIndices)}</span>
+        </div>`;
+      }).join("");
+
+      const cluesObj = players[session.playerId]?.clues || {};
+      const clues = Object.values(cluesObj);
+      document.getElementById("notebook-private-clues").innerHTML = clues.length === 0
+        ? `<p style="font-size:0.86rem; color:#9e8c78;">Nessun indizio segreto raccolto finora.</p>`
+        : clues.map(c => `<div class="clue-item">${c.text}</div>`).join("");
+
+      document.getElementById("modal-notebook").classList.remove("hidden");
+    };
+
+    // =========================================================
+    // CONSOLE REGIA & AZIONI ADMIN
+    // =========================================================
+    function renderAdminConsole(players, playerIds) {
+      const phase = roomData.phase;
+      document.getElementById("btn-toggle-standings").textContent =
+        roomData.showStandings ? "Nascondi Classifica" : "Mostra Classifica a tutti";
+
+      const ctrl = document.getElementById("admin-phase-controls");
+      if (phase === "prep") {
+        ctrl.innerHTML = `<button class="btn-gold" onclick="adminStartEnigma()">Avvia Enigma 1 (90 sec — Risposta: 119)</button>`;
+      } else if (phase === "enigma") {
+        ctrl.innerHTML = `<button class="btn-gold" onclick="adminStartGame1()">Avvia Gioco 1: Mosaico 7×6 (2m 30s)</button>`;
+      } else if (phase === "game") {
+        ctrl.innerHTML = `<button class="btn-crimson" onclick="adminFinishGame1()">Termina Gioco 1 e Calcola Classifica</button>`;
+      } else if (phase === "results") {
+        const applied = roomData.lastGameResults?.revelationsApplied;
+        ctrl.innerHTML = !applied
+          ? `<button class="btn-crimson" onclick="adminApplyRevelations()">Applica Rivelazioni Codici (dopo Valeria/Astrid)</button>`
+          : `<button class="btn-green" onclick="adminStartNextTurn()">Passa al Turno ${(roomData.turn || 1) + 1} (Fase Preparatoria)</button>`;
+      }
+
+      // Ultimi 4 log
+      const logs = Object.values(roomData.logs || {}).slice(-4).reverse();
+      document.getElementById("admin-log-box").innerHTML = logs.map(l =>
+        `<div class="clue-item" style="font-size:0.8rem;">${l.msg}</div>`
+      ).join("");
+
+      // Tabella live
+      document.getElementById("admin-players-tbody").innerHTML = playerIds.map(id => {
+        const p = players[id];
+        return `<tr style="${p.alive ? '' : 'opacity:0.5; text-decoration:line-through;'}">
+          <td><strong>${p.name}</strong><br><small style="color:#cbbba0;">${getChar(p.characterId)?.name || ''}</small></td>
+          <td>${p.enigmaStep || 0}/6</td>
+          <td style="font-family:monospace;">${p.code}<br><small style="color:#d88;">${formatPublicCode(p.code, p.revealedIndices)}</small></td>
+          <td>${p.alive ? (p.online ? '🟢' : '🟠') : '💀'}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.adminSetPhase = async function(phase) {
+      await update(ref(db, `rooms/${session.roomCode}`), { phase });
+    };
+
+    window.adminToggleStandings = async function() {
+      await update(ref(db, `rooms/${session.roomCode}`), { showStandings: !roomData.showStandings });
+    };
+
+    window.adminStartCharSelect = async function() {
+      const ids = Object.keys(roomData.players || {});
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      await update(ref(db, `rooms/${session.roomCode}`), { phase: "char_select", turnOrder: ids, currentTurnIndex: 0 });
+    };
+
+    window.adminInitGameAndStartTurn1 = async function() {
+      const updates = { phase: "prep", turn: 1, bets: null, enigmaSolved: null, gameScores: null, lastGameResults: null };
+      Object.entries(roomData.players || {}).forEach(([id, p]) => {
+        updates[`players/${id}/code`] = generateSecretCode(p.characterId === "p4");
+        updates[`players/${id}/revealedIndices`] = [];
+        updates[`players/${id}/alive`] = true;
+        updates[`players/${id}/enigmaStep`] = 0;
+        updates[`players/${id}/abilityUses`] = 0;
+      });
+      await update(ref(db, `rooms/${session.roomCode}`), updates);
+      await addLog("Turno 1 avviato! I codici segreti sono stati distribuiti.");
+    };
+
+    window.adminStartEnigma = async function() {
+      await update(ref(db, `rooms/${session.roomCode}`), {
+        phase: "enigma",
+        enigmaSolved: null,
+        enigmaEndTs: Date.now() + 90 * 1000
+      });
+    };
+
+    window.adminStartGame1 = async function() {
+      const now = Date.now();
+      await update(ref(db, `rooms/${session.roomCode}`), {
+        phase: "game",
+        gameScores: null,
+        gameStartTs: now,
+        gameEndTs: now + 150 * 1000
+      });
+    };
+
+    window.adminFinishGame1 = async function() {
+      const players = roomData.players || {};
+      const scores = roomData.gameScores || {};
+      const aliveIds = Object.keys(players).filter(id => players[id].alive);
+
+      // Ordina: prima chi ha completato (minor tempo), poi per numero di caselle. Beatrice vince i pareggi.
+      aliveIds.sort((a, b) => {
+        const sa = scores[a] || { cells: 0, completed: false, timeMs: 9999999 };
+        const sb = scores[b] || { cells: 0, completed: false, timeMs: 9999999 };
+        if (sa.completed !== sb.completed) return sa.completed ? -1 : 1;
+        if (sa.completed && sa.timeMs !== sb.timeMs) return sa.timeMs - sb.timeMs;
+        if (sa.cells !== sb.cells) return sb.cells - sa.cells;
+        // Pareggio: Lady Beatrice (p8) vince in automatico
+        if (players[a].characterId === "p8") return -1;
+        if (players[b].characterId === "p8") return 1;
+        return 0;
+      });
+
+      let numWinners = Math.floor(aliveIds.length / 2);
+      let note = `I primi ${numWinners} giocatori sono salvi; gli altri riveleranno 1 carattere.`;
+
+      // Lorenzo Visconti (p5): se 1°, dimezza i vincitori
+      if (aliveIds.length > 0 && players[aliveIds[0]].characterId === "p5") {
+        numWinners = Math.max(1, Math.floor(numWinners / 2));
+        note = `Lorenzo Visconti è arrivato 1°! I vincitori sono dimezzati a ${numWinners}.`;
+      }
+
+      const winners = aliveIds.slice(0, numWinners);
+      await update(ref(db, `rooms/${session.roomCode}`), {
+        phase: "results",
+        lastGameResults: {
+          ranking: aliveIds,
+          winners,
+          note,
+          revelationsApplied: false,
+          valeriaUsed: false,
+          astridProtected: false
+        }
+      });
+    };
+
+    window.adminApplyRevelations = async function() {
+      const players = roomData.players || {};
+      const res = roomData.lastGameResults;
+      const winners = res.winners || [];
+      const updates = { "lastGameResults/revelationsApplied": true };
+
+      function revealOne(id) {
+        const p = players[id];
+        const rev = [...(p.revealedIndices || [])];
+        const hidden = [...Array(p.code.length).keys()].filter(i => !rev.includes(i));
+        if (hidden.length > 0) {
+          const pick = hidden[Math.floor(Math.random() * hidden.length)];
+          rev.push(pick);
+          updates[`players/${id}/revealedIndices`] = rev;
+          return p.code[pick];
+        }
+        return null;
+      }
+
+      // Sconfitti rivelano 1 carattere (eccetto Astrid se protetta)
+      (res.ranking || []).forEach(id => {
+        if (winners.includes(id)) return;
+        if (players[id].characterId === "p6" && res.astridProtected) return;
+        revealOne(id);
+      });
+
+      // Scommessa di Mei-Ling Zhou
+      const bets = roomData.bets || {};
+      for (const [meiId, targetId] of Object.entries(bets)) {
+        const meiWon = winners.includes(meiId);
+        const targetWon = winners.includes(targetId);
+        if (meiWon && !targetWon && players[targetId]) {
+          const t = players[targetId];
+          const rev = t.revealedIndices || [];
+          const hidden = [...Array(t.code.length).keys()].filter(i => !rev.includes(i));
+          if (hidden.length > 0) {
+            const pick = hidden[Math.floor(Math.random() * hidden.length)];
+            await addPrivateClue(meiId, `Scommessa vinta su ${t.name}: posizione ${pick + 1} = "${t.code[pick]}"`);
+            await addLog(`Mei-Ling ha vinto la sua scommessa!`);
+          }
+        } else if (!meiWon && targetWon) {
+          revealOne(meiId); // carattere extra rivelato
+          await addLog(`Mei-Ling ha perso la sua scommessa e ha rivelato un carattere in più!`);
+        }
+      }
+
+      await update(ref(db, `rooms/${session.roomCode}`), updates);
+      await addLog("Rivelazioni dei codici applicate!");
+    };
+
+    window.adminStartNextTurn = async function() {
+      await update(ref(db, `rooms/${session.roomCode}`), {
+        phase: "prep",
+        turn: (roomData.turn || 1) + 1,
+        bets: null,
+        enigmaSolved: null,
+        gameScores: null,
+        lastGameResults: null
+      });
+      await addLog(`Inizio Turno ${(roomData.turn || 1) + 1}!`);
+    };
+
+    // =========================================================
+    // AZIONI LOBBY, LETTERA & PERSONAGGI
+    // =========================================================
     window.toggleReady = async function() {
       const current = roomData.players[session.playerId]?.ready || false;
       await update(ref(db, `rooms/${session.roomCode}/players/${session.playerId}`), { ready: !current });
     };
 
-    window.adminStartIntro = async function() {
-      await update(ref(db, `rooms/${session.roomCode}`), { phase: "intro" });
-    };
-
     window.openLetterModal = function() {
-      const text = `Gentile ${session.name},\n\ncon la presente desidero informarla della prematura dipartita di Lord Alistair Montclair.\nPer quanto la morte di Lord Alistair possa averla colta di sorpresa, egli era ben conscio della sua condizione di salute e ha preparato una lista di persone che potrebbero aver diritto alla sua cospicua eredità. Lei risulta su tale elenco. La invitiamo dunque a presentarsi domenica 31 Dicembre 1820 presso la tenuta di Lord Alistair di cui trova l'indirizzo al fondo di questa lettera.`;
-      document.getElementById("letter-body").textContent = text;
+      document.getElementById("letter-body").textContent =
+        `Gentile ${session.name},\n\ncon la presente desidero informarla della prematura dipartita di Lord Alistair Montclair.\nPer quanto la morte di Lord Alistair possa averla colta di sorpresa, egli era ben conscio della sua condizione di salute e ha preparato una lista di persone che potrebbero aver diritto alla sua cospicua eredità. Lei risulta su tale elenco. La invitiamo dunque a presentarsi domenica 31 Dicembre 1820 presso la tenuta di Lord Alistair di cui trova l'indirizzo al fondo di questa lettera.`;
       document.getElementById("modal-letter").classList.remove("hidden");
     };
 
@@ -829,44 +1900,19 @@
       }
     };
 
-    // --- AZIONI PERSONAGGI ---
-    window.adminStartCharPreview = async function() {
-      await update(ref(db, `rooms/${session.roomCode}`), { phase: "char_preview" });
-    };
-
-    window.adminStartCharSelect = async function() {
-      const ids = Object.keys(roomData.players || {});
-      // Mescolamento casuale (Fisher-Yates)
-      for (let i = ids.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [ids[i], ids[j]] = [ids[j], ids[i]];
-      }
-      await update(ref(db, `rooms/${session.roomCode}`), {
-        phase: "char_select",
-        turnOrder: ids,
-        currentTurnIndex: 0
-      });
-    };
-
     window.openCharModal = function(charId) {
-      const c = CHARACTERS.find(x => x.id === charId);
+      const c = getChar(charId);
       if (!c) return;
       inspectedCharId = charId;
-
       document.getElementById("mc-img").src = c.img;
       document.getElementById("mc-name").textContent = c.name;
       document.getElementById("mc-meta").textContent = `${c.age} anni • ${c.city}`;
       document.getElementById("mc-story").textContent = c.story;
       document.getElementById("mc-ability").textContent = c.ability;
 
-      // Mostra il pulsante "Scegli" solo se è la fase di selezione, è il turno del giocatore e il personaggio è libero
-      const players = roomData.players || {};
-      const isTaken = Object.values(players).some(p => p.characterId === charId);
-      const isMyTurn =
-        roomData.phase === "char_select" &&
-        session.role === "player" &&
-        roomData.turnOrder &&
-        roomData.turnOrder[roomData.currentTurnIndex] === session.playerId;
+      const isTaken = Object.values(roomData.players || {}).some(p => p.characterId === charId);
+      const isMyTurn = roomData.phase === "char_select" && session.role === "player" &&
+        roomData.turnOrder && roomData.turnOrder[roomData.currentTurnIndex] === session.playerId;
 
       document.getElementById("mc-select-btn").classList.toggle("hidden", !(isMyTurn && !isTaken));
       document.getElementById("modal-char").classList.remove("hidden");
@@ -879,20 +1925,18 @@
 
     window.confirmCharacterSelection = async function() {
       if (!inspectedCharId) return;
-      const nextIndex = (roomData.currentTurnIndex || 0) + 1;
       await update(ref(db, `rooms/${session.roomCode}`), {
         [`players/${session.playerId}/characterId`]: inspectedCharId,
-        currentTurnIndex: nextIndex
+        currentTurnIndex: (roomData.currentTurnIndex || 0) + 1
       });
       closeCharModal();
     };
 
-    window.adminStartGame = async function() {
-      await update(ref(db, `rooms/${session.roomCode}`), { phase: "game_ready" });
-    };
-
-    // --- AUTO-RICONNESSIONE ALL'AVVIO ---
+    // =========================================================
+    // AUTO-RICONNESSIONE
+    // =========================================================
     (async function init() {
+      if (!db) { showView("view-home"); return; }
       const saved = localStorage.getItem("montclair_session");
       if (saved) {
         try {
