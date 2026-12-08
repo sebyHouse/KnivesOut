@@ -307,8 +307,106 @@
       border-radius: 6px; padding: 4px;
     }
     #drag-ghost-piece {
-      position: fixed; pointer-events: none; z-index: 2000; opacity: 0.92;
+      position: fixed; top: 0; left: 0; width: 0; height: 0;
+      pointer-events: none; z-index: 2000; opacity: 0.92;
       filter: drop-shadow(0 8px 14px rgba(0,0,0,0.75));
+    }
+    #drag-ghost-piece .p-cell { pointer-events: none; }
+
+    /* SCACCHI (GIOCO 2) */
+    .chess-board-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+      user-select: none;
+    }
+    #chess-board {
+      width: 100%;
+      max-width: 448px;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border: 3px solid var(--gold);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+      touch-action: manipulation;
+    }
+    .chess-sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .chess-sq.light { background: #ebd8b7; }
+    .chess-sq.dark  { background: #a6774d; }
+    .chess-sq.last-move.light { background: #e6de7a; }
+    .chess-sq.last-move.dark  { background: #b8a93e; }
+    .chess-sq.selected { box-shadow: inset 0 0 0 3px #f6d55c; background: rgba(246, 213, 92, 0.72) !important; }
+    .chess-sq.in-check { background: radial-gradient(circle, #ff4438 0%, #c62828 60%, rgba(160,24,24,0.65) 100%) !important; }
+    .chess-sq.wrong-flash { background: rgba(229, 57, 53, 0.8) !important; }
+    .chess-piece {
+      width: 88%;
+      height: 88%;
+      pointer-events: none;
+      display: block;
+    }
+    .chess-piece.white { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45)); }
+    .chess-piece.black { filter: drop-shadow(0 1px 1px rgba(255,255,255,0.22)); }
+    .chess-dot {
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(20, 14, 10, 0.34);
+      pointer-events: none;
+    }
+    .chess-capture-ring {
+      position: absolute;
+      inset: 7%;
+      border-radius: 50%;
+      border: 4px solid rgba(20, 14, 10, 0.34);
+      pointer-events: none;
+    }
+    .chess-coord {
+      position: absolute;
+      font-family: 'Lora', serif;
+      font-size: 0.64rem;
+      font-weight: 700;
+      line-height: 1;
+      pointer-events: none;
+      opacity: 0.82;
+    }
+    .chess-coord.file { left: 3px; bottom: 2px; }
+    .chess-coord.rank { right: 3px; top: 2px; }
+    .chess-sq.light .chess-coord { color: #8c5f38; }
+    .chess-sq.dark  .chess-coord { color: #ebd8b7; }
+    .chess-moves-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: #17100b;
+      border: 1px dashed var(--gold-dim);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: #e2d3b5;
+      margin-bottom: 8px;
+    }
+    .chess-move-pill {
+      background: #2b1f17;
+      border: 1px solid #594330;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: monospace;
+    }
+    .chess-move-pill.good {
+      background: #1f422b;
+      border-color: #488c60;
+      color: #c8f5d7;
     }
 
     /* Admin Table */
@@ -576,6 +674,7 @@
 
         <div id="enigma-player-area" class="hidden">
           <div id="enigma-input-group">
+            <p id="enigma-attempts-info" style="text-align:center; font-size:0.82rem; color:#e6c27a; margin-bottom:6px;"></p>
             <input id="enigma-answer" type="number" inputmode="numeric" placeholder="Inserisci il numero..." />
             <button class="btn-gold" onclick="submitEnigmaAnswer()">Invia Risposta</button>
             <button id="btn-toussaint-compass" class="btn-outline hidden" onclick="useToussaintCompass()">Usa Bussola (Risolvi Automaticamente — 1x)</button>
@@ -585,7 +684,7 @@
       </div>
     </div>
 
-    <!-- 8. TURNO DI GIOCO — FASE GIOCO (PUZZLE 7x6) -->
+    <!-- 8. TURNO DI GIOCO — FASE GIOCO -->
     <div id="view-game" class="hidden">
       <div class="card">
         <h2 id="game-title">Gioco 1 — Il Mosaico della Tenuta</h2>
@@ -603,8 +702,21 @@
           <p id="puzzle-status" style="text-align:center; margin-top:10px; color:var(--gold); font-weight:600;"></p>
         </div>
 
+        <div id="chess-player-area" class="hidden">
+          <div class="puzzle-help">
+            <strong>Tocca al Nero:</strong> trova lo scacco matto forzato in 3 mosse.<br>
+            Seleziona un pezzo nero e tocca la casella di destinazione.
+          </div>
+          <div class="chess-board-wrap">
+            <div id="chess-board"></div>
+          </div>
+          <div id="chess-moves-strip" class="chess-moves-strip"></div>
+          <p id="chess-status" style="text-align:center; color:var(--gold); font-weight:600;"></p>
+          <p id="chess-feedback" style="text-align:center; margin-top:6px; font-size:0.88rem; font-weight:600; min-height:1.2em;"></p>
+        </div>
+
         <div id="puzzle-spectator-msg" class="hidden" style="text-align:center; padding:14px; color:#cbbba0;">
-          I giocatori stanno risolvendo il Mosaico 7×6...
+          I giocatori stanno affrontando la prova...
         </div>
       </div>
     </div>
@@ -612,7 +724,7 @@
     <!-- 9. FINE GIOCO & RISULTATI -->
     <div id="view-results" class="hidden">
       <div class="card">
-        <h2>Esito del Gioco 1</h2>
+        <h2 id="results-title">Esito del Gioco</h2>
         <p id="results-summary" style="font-size:0.9rem; color:#cbbba0; margin:8px 0 12px;"></p>
         <ul id="results-list" class="player-list"></ul>
         <div id="post-game-ability-box" style="margin-top:12px;"></div>
@@ -805,15 +917,83 @@
         turn: 1,
         title: "Enigma 1 — Il Sacchetto del Testamento",
         durationSec: 90,
+        maxAttempts: 1,
         inputType: "number",
         inputMode: "numeric",
         placeholder: "Inserisci il numero...",
         answer: "119",
+        acceptedAnswers: ["119"],
         html: `<p style="font-style:italic; margin-bottom:8px;">Nello studio di Lord Montclair trovi un appunto cifrato del notaio Moreland:</p>
           <p>«Prima di morire, il Lord preparò un sacchetto di monete d'oro da dividere in parti uguali tra i servitori della tenuta.<br><br>
           Se avesse dato <strong>8 monete</strong> a ciascun servitore, nel sacchetto ne sarebbero avanzate <strong>15</strong>.<br>
           Se invece avesse voluto darne <strong>11</strong> a ciascuno, gliene sarebbero mancate <strong>24</strong>.<br><br>
           <strong>Quante monete ci sono esattamente nel sacchetto?</strong>»</p>`
+      },
+      {
+        id: "enigma_2",
+        turn: 2,
+        title: "Enigma 2 — Le Quattro Chiavi della Serra",
+        durationSec: 30,
+        maxAttempts: 1,
+        inputType: "text",
+        inputMode: "text",
+        placeholder: "Scrivi il materiale (es. Oro, Argento...)",
+        answer: "ORO",
+        acceptedAnswers: ["oro", "d'oro", "d oro", "di oro", "chiave d'oro", "chiave di oro"],
+        html: `<p style="margin-bottom:10px;">Sul tavolo del giardiniere ci sono <strong>4 chiavi</strong> allineate da sinistra a destra: <strong>Oro, Argento, Bronzo e Ferro</strong>.</p>
+          <ul style="padding-left:20px; margin-bottom:10px;">
+            <li style="margin-bottom:6px;">La chiave di <strong>Ferro</strong> è a un'estremità, ma non è la prima da sinistra.</li>
+            <li style="margin-bottom:6px;">Quella d'<strong>Oro</strong> è immediatamente a sinistra di quella di <strong>Bronzo</strong>.</li>
+            <li>Quella d'<strong>Argento</strong> non è vicina a quella di <strong>Ferro</strong>.</li>
+          </ul>
+          <p><strong>La chiave che apre la serra è la seconda da sinistra. Di che materiale è?</strong></p>`
+      },
+      {
+        id: "enigma_3",
+        turn: 3,
+        title: "Enigma 3 — I Tre Scrigni dello Studio",
+        durationSec: 60,
+        maxAttempts: 1,
+        inputType: "text",
+        inputMode: "text",
+        placeholder: "Scrivi il colore (Rosso, Verde o Blu)...",
+        answer: "VERDE",
+        acceptedAnswers: ["verde", "scrigno verde", "il verde", "lo scrigno verde"],
+        html: `<p style="margin-bottom:10px;">Nello studio ci sono <strong>3 scrigni</strong>: <strong>Rosso, Verde e Blu</strong>. Solo uno contiene il sigillo del Lord. Su ogni scrigno è incisa una frase, ma <strong>solo una delle tre è vera</strong>:</p>
+          <ul style="padding-left:20px; margin-bottom:10px;">
+            <li style="margin-bottom:6px;"><strong>Rosso:</strong> «Il sigillo è qui dentro.»</li>
+            <li style="margin-bottom:6px;"><strong>Verde:</strong> «Il sigillo non è qui dentro.»</li>
+            <li><strong>Blu:</strong> «Il sigillo non è nello scrigno Rosso.»</li>
+          </ul>
+          <p><strong>Quale scrigno contiene il sigillo?</strong></p>`
+      },
+      {
+        id: "enigma_4",
+        turn: 4,
+        title: "Enigma 4 — Le Candele del Salone",
+        durationSec: 30,
+        maxAttempts: 1,
+        inputType: "number",
+        inputMode: "numeric",
+        placeholder: "Inserisci il numero...",
+        answer: "5",
+        acceptedAnswers: ["5", "cinque"],
+        html: `<p>Nel salone brillano <strong>12 candele accese</strong>. Una folata di vento dalla finestra ne spegne <strong>3</strong>. Poco dopo un'altra corrente ne spegne <strong>2</strong>.<br><br>
+          <strong>Se nessuno le tocca più fino all'alba, quante candele resteranno sul tavolo la mattina seguente?</strong></p>`
+      },
+      {
+        id: "enigma_5",
+        turn: 5,
+        title: "Enigma 5 — La Bottiglia e il Tappo",
+        durationSec: 30,
+        maxAttempts: 1,
+        inputType: "number",
+        inputMode: "numeric",
+        placeholder: "Inserisci il numero di sterline...",
+        answer: "5",
+        acceptedAnswers: ["5", "cinque", "5 sterline"],
+        html: `<p>Una bottiglia di vino pregiato con il suo tappo di sughero costa in totale <strong>110 sterline</strong>. La bottiglia costa <strong>100 sterline in più</strong> del tappo.<br><br>
+          <strong>Quante sterline costa solo il tappo?</strong></p>`
       }
     ];
 
@@ -823,6 +1003,14 @@
         turn: 1,
         title: "Gioco 1 — Il Mosaico della Tenuta",
         description: "Puzzle 7×6 (42 caselle) con 8 pezzi irregolari. Trascina dal perno dorato, tocca le estremità per ruotare.",
+        timed: false,
+        durationSec: null
+      },
+      {
+        id: "game_2",
+        turn: 2,
+        title: "Gioco 2 — Lo Scacco del Lord",
+        description: "Problema di scacchi (tocca al Nero): trova la sequenza forzata di scacco matto in 3 mosse.",
         timed: false,
         durationSec: null
       }
@@ -1342,12 +1530,34 @@
       timerInterval = setInterval(tick, 500);
     }
 
+    let lastRenderedEnigmaKey = null;
+
+    function isEnigmaAnswerCorrect(enigma, rawVal) {
+      const cleaned = rawVal.trim().toLowerCase().replace(/\s+/g, " ");
+      if (!cleaned) return false;
+      const accepted = (enigma.acceptedAnswers || [enigma.answer]).map(a => String(a).trim().toLowerCase());
+      if (accepted.includes(cleaned)) return true;
+      if (enigma.inputType === "number" && !Number.isNaN(Number(cleaned))) {
+        return String(Number(cleaned)) === String(Number(enigma.answer));
+      }
+      return false;
+    }
+
     function renderEnigma(players) {
       showView("view-enigma");
       const enigma = getActiveEnigma();
+      const enigmaKey = `${enigma.id}_${roomData.enigmaEndTs || "notimer"}_${isTestMode ? "test" : "live"}`;
+      const ansInput = document.getElementById("enigma-answer");
+      const fb = document.getElementById("enigma-feedback");
+
+      if (lastRenderedEnigmaKey !== enigmaKey) {
+        lastRenderedEnigmaKey = enigmaKey;
+        ansInput.value = "";
+        fb.textContent = "";
+      }
+
       document.getElementById("enigma-title").textContent = enigma.title;
       document.getElementById("enigma-body").innerHTML = enigma.html;
-      const ansInput = document.getElementById("enigma-answer");
       ansInput.type = enigma.inputType || "text";
       ansInput.inputMode = enigma.inputMode || "text";
       ansInput.placeholder = enigma.placeholder || "Inserisci la risposta...";
@@ -1357,7 +1567,7 @@
       if (hasTimer) {
         timerEl.classList.remove("hidden");
         startCountdown("enigma-timer", roomData.enigmaEndTs, () => {
-          if (isTestMode) renderEnigma(roomData.players);
+          renderEnigma(roomData.players || {});
         });
       } else {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
@@ -1371,16 +1581,29 @@
       }
       area.classList.remove("hidden");
       const me = players[session.playerId];
-      const solved = roomData.enigmaSolved && roomData.enigmaSolved[session.playerId];
+      const maxAttempts = enigma.maxAttempts || 1;
+      const usedAttempts = (roomData.enigmaAttempts && roomData.enigmaAttempts[session.playerId]) || 0;
+      const solved = Boolean(roomData.enigmaSolved && roomData.enigmaSolved[session.playerId]);
+      const failed = !solved && usedAttempts >= maxAttempts;
       const expired = hasTimer && Date.now() >= roomData.enigmaEndTs;
 
-      document.getElementById("enigma-input-group").classList.toggle("hidden", solved || expired);
-      const fb = document.getElementById("enigma-feedback");
+      const remaining = Math.max(0, maxAttempts - usedAttempts);
+      document.getElementById("enigma-attempts-info").textContent =
+        maxAttempts === 1
+          ? "Attenzione: hai un solo tentativo a disposizione!"
+          : `Tentativi rimasti: ${remaining} / ${maxAttempts}`;
+
+      document.getElementById("enigma-input-group").classList.toggle("hidden", solved || failed || expired);
       if (solved) {
         fb.style.color = "#81c784";
         fb.textContent = isTestMode
           ? "Enigma risolto! (Modalità Test)"
           : "Enigma risolto! Sei avanzato allo step successivo.";
+      } else if (failed) {
+        fb.style.color = "#e57373";
+        fb.textContent = isTestMode
+          ? "Risposta errata! Tentativo esaurito (Modalità Test). Usa «Riavvia» per riprovare."
+          : "Risposta errata! Hai esaurito il tuo tentativo. Attendi che la Regia avvii il Gioco.";
       } else if (expired) {
         fb.style.color = "#e57373";
         fb.textContent = isTestMode
@@ -1389,30 +1612,62 @@
       }
 
       const btnCompass = document.getElementById("btn-toussaint-compass");
-      btnCompass.classList.toggle("hidden", !(me.characterId === "p7" && (me.abilityUses || 0) < 1 && !solved && !expired));
+      btnCompass.classList.toggle("hidden", !(me.characterId === "p7" && (me.abilityUses || 0) < 1 && !solved && !failed && !expired));
     }
 
     window.submitEnigmaAnswer = async function() {
       if (roomData.enigmaEndTs && Date.now() >= roomData.enigmaEndTs) return alert("Tempo scaduto!");
       const enigma = getActiveEnigma();
-      const val = document.getElementById("enigma-answer").value.trim().toLowerCase();
-      const expected = String(enigma.answer).trim().toLowerCase();
+      const maxAttempts = enigma.maxAttempts || 1;
+      const usedAttempts = (roomData.enigmaAttempts && roomData.enigmaAttempts[session.playerId]) || 0;
+      const solved = Boolean(roomData.enigmaSolved && roomData.enigmaSolved[session.playerId]);
+      if (solved || usedAttempts >= maxAttempts) return;
+
+      const rawVal = document.getElementById("enigma-answer").value.trim();
       const fb = document.getElementById("enigma-feedback");
-      if (val === expected) {
+      if (!rawVal) {
+        fb.style.color = "#e6c27a";
+        fb.textContent = "Inserisci una risposta prima di inviare.";
+        return;
+      }
+
+      const nextAttempts = usedAttempts + 1;
+      const correct = isEnigmaAnswerCorrect(enigma, rawVal);
+
+      if (correct) {
         if (isTestMode) {
           roomData.enigmaSolved = { ...(roomData.enigmaSolved || {}), [session.playerId]: true };
+          roomData.enigmaAttempts = { ...(roomData.enigmaAttempts || {}), [session.playerId]: nextAttempts };
           renderEnigma(roomData.players);
           return;
         }
         const me = roomData.players[session.playerId];
         await update(ref(db, `rooms/${session.roomCode}`), {
           [`enigmaSolved/${session.playerId}`]: true,
+          [`enigmaAttempts/${session.playerId}`]: nextAttempts,
           [`players/${session.playerId}/enigmaStep`]: (me.enigmaStep || 0) + 1
         });
         await addLog(`${me.name} ha risolto ${enigma.title}!`);
       } else {
-        fb.style.color = "#ef9a9a";
-        fb.textContent = "Risposta errata, riprova!";
+        if (isTestMode) {
+          roomData.enigmaAttempts = { ...(roomData.enigmaAttempts || {}), [session.playerId]: nextAttempts };
+          if (nextAttempts < maxAttempts) {
+            fb.style.color = "#ef9a9a";
+            fb.textContent = `Risposta errata! Tentativi rimasti: ${maxAttempts - nextAttempts}.`;
+          }
+          renderEnigma(roomData.players);
+          return;
+        }
+        const me = roomData.players[session.playerId];
+        await update(ref(db, `rooms/${session.roomCode}`), {
+          [`enigmaAttempts/${session.playerId}`]: nextAttempts
+        });
+        if (nextAttempts >= maxAttempts) {
+          await addLog(`${me.name} ha sbagliato ${enigma.title} (tentativo esaurito).`);
+        } else {
+          fb.style.color = "#ef9a9a";
+          fb.textContent = `Risposta errata! Tentativi rimasti: ${maxAttempts - nextAttempts}.`;
+        }
       }
     };
 
@@ -1713,11 +1968,447 @@
       }
 
       await set(ref(db, `rooms/${session.roomCode}/gameScores/${session.playerId}`), {
-        cells, completed, timeMs: completed ? timeMs : 9999999
+        cells,
+        progress: cells,
+        progressLabel: `${cells}/42 caselle`,
+        completed,
+        timeMs: completed ? timeMs : 9999999
       });
       if (completed) {
         renderPuzzleDOM();
         await addLog(`${session.name} ha completato il Mosaico in ${(timeMs / 1000).toFixed(1)}s!`);
+      }
+    }
+
+    // =========================================================
+    // FASE GIOCO 2 — SCACCHI (LO SCACCO DEL LORD — MATTO IN 3)
+    // =========================================================
+    const CHESS_PUZZLE_1 = {
+      orientation: "black", // Nero in basso (h..a da sinistra a destra, 1..8 dall'alto in basso)
+      lastOpponentMove: { from: "f2", to: "g2", san: "30. Rxg2" },
+      initialPieces: {
+        // Bianchi
+        f1: "wB", e1: "wN",
+        h2: "wK", g2: "wR", c2: "wR", a2: "wP",
+        f3: "wP", b3: "wQ",
+        e4: "wP", c4: "wP",
+        d5: "wP", d6: "wP",
+        // Neri
+        f4: "bP",
+        h5: "bN", g5: "bQ", e5: "bP",
+        h6: "bR", b6: "bP", a6: "bP",
+        h7: "bP", g7: "bP",
+        g8: "bK", a8: "bR"
+      },
+      solution: [
+        { playerFrom: "h5", playerTo: "g3", playerSan: "30... Ng3+", replyFrom: "h2", replyTo: "g1", replySan: "31. Kg1" },
+        { playerFrom: "h6", playerTo: "h1", playerSan: "31... Rh1+", replyFrom: "g1", replyTo: "f2", replySan: "32. Kf2" },
+        { playerFrom: "h1", playerTo: "f1", playerSan: "32... Rxf1#", replyFrom: null, replyTo: null, replySan: null }
+      ]
+    };
+
+    let chessState = null;
+    let chessReplyTimeout = null;
+    let chessFlashTimeout = null;
+
+    function getChessPieceSvg(code) {
+      const isW = code[0] === "w";
+      const type = code[1];
+      const fill = isW ? "#fff8eb" : "#1c1512";
+      const stroke = isW ? "#1a120b" : "#0b0806";
+      const detail = isW ? "#1a120b" : "#e8d6b7";
+
+      const shapes = {
+        P: `<circle cx="22.5" cy="14" r="5" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
+            <path d="M16 20h13l-2 4c3 2.5 5 6 5.5 11.5H12.5C13 30 15 26.5 18 24l-2-4z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <rect x="11" y="35.5" width="23" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
+            <path d="M16 35.5h13" stroke="${detail}" stroke-width="1.1"/>`,
+        R: `<path d="M11 10h5v4h4v-4h5v4h4v-4h5v7l-3.5 3v11.5L34 35v4.5H11V35l3.5-3.5V20L11 17v-7z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M14.5 20h16M14.5 31.5h16M12.5 35.5h20" stroke="${detail}" stroke-width="1.2" fill="none"/>`,
+        N: `<path d="M13 39.5h20V36l-3-2.5c1.5-5.5 1.5-12.5-2.5-18.5-2-3-5.5-5-9.5-5.5l-1.5-3.5-2.5 3.5c-2.5 1-5 3.5-6.5 6.5l-1 4 3 1.5 3.5-1.5 2-2.5c1.5 1 2 2.5 1.5 4.5-1 3-4.5 4.5-6 9.5l2.5 2.5V39.5z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="15" cy="16.5" r="1.4" fill="${detail}"/>
+            <path d="M24 14c3.5 3 4.5 9 3.5 16M14 36h18" stroke="${detail}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
+        B: `<circle cx="22.5" cy="8.5" r="2.6" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+            <path d="M22.5 11.5c-5 3.5-7.5 8.5-7.5 13 0 3.2 1.8 5.5 4 6.5h7c2.2-1 4-3.3 4-6.5 0-4.5-2.5-9.5-7.5-13z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M15 31h15l2.5 4.5H12.5L15 31z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <rect x="10.5" y="35.5" width="24" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
+            <path d="M22.5 17v6M19.5 20h6M16.5 31h12" stroke="${detail}" stroke-width="1.3" stroke-linecap="round"/>`,
+        Q: `<circle cx="7.5" cy="13" r="2.3" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>
+            <circle cx="14.5" cy="9.5" r="2.3" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>
+            <circle cx="22.5" cy="8" r="2.5" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>
+            <circle cx="30.5" cy="9.5" r="2.3" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>
+            <circle cx="37.5" cy="13" r="2.3" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>
+            <path d="M9 15.5l4.5 15.5h18L36 15.5l-6.5 8.5-7-13.5-7 13.5L9 15.5z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M12.5 31h20l1.5 4.5H11l1.5-4.5z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <rect x="10.5" y="35.5" width="24" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
+            <path d="M14 33.2h17" stroke="${detail}" stroke-width="1.2" stroke-linecap="round"/>`,
+        K: `<path d="M22.5 5.5v7M19 8.5h7" stroke="${isW ? '#1a120b' : '#f2e5cd'}" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M22.5 14c-2.5-2.5-7-3-9.5-.5-3 3-2.5 9 1.5 13.5h16c4-4.5 4.5-10.5 1.5-13.5-2.5-2.5-7-2-9.5.5z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M22.5 14v13" stroke="${detail}" stroke-width="1.3"/>
+            <path d="M13 27h19l1.5 4.5h-22L13 27z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M11.5 31.5h22l1 4H10.5l1-4z" fill="${fill}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/>
+            <rect x="10.5" y="35.5" width="24" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
+            <path d="M14 29.5h17M13.5 33.5h18" stroke="${detail}" stroke-width="1.15" stroke-linecap="round"/>`
+      };
+      return `<svg class="chess-piece ${isW ? 'white' : 'black'}" viewBox="0 0 45 45" aria-hidden="true">${shapes[type] || ""}</svg>`;
+    }
+
+    function sqToRC(sq) {
+      return { r: 8 - parseInt(sq[1], 10), c: "abcdefgh".indexOf(sq[0]) };
+    }
+
+    function rcToSq(r, c) {
+      return "abcdefgh"[c] + (8 - r);
+    }
+
+    function createChessBoardFromMap(pieceMap) {
+      const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+      Object.entries(pieceMap).forEach(([sq, piece]) => {
+        const { r, c } = sqToRC(sq);
+        b[r][c] = piece;
+      });
+      return b;
+    }
+
+    function cloneChessBoard(b) {
+      return b.map(row => [...row]);
+    }
+
+    function findKingRC(b, color) {
+      const target = color + "K";
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (b[r][c] === target) return { r, c };
+        }
+      }
+      return null;
+    }
+
+    function isSquareAttacked(b, tr, tc, byColor) {
+      const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+      // Pedoni
+      const pawnRow = byColor === "w" ? tr + 1 : tr - 1;
+      for (const dc of [-1, 1]) {
+        if (inB(pawnRow, tc + dc) && b[pawnRow][tc + dc] === byColor + "P") return true;
+      }
+
+      // Cavalli
+      const kJumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (const [dr, dc] of kJumps) {
+        if (inB(tr + dr, tc + dc) && b[tr + dr][tc + dc] === byColor + "N") return true;
+      }
+
+      // Re
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          if (inB(tr + dr, tc + dc) && b[tr + dr][tc + dc] === byColor + "K") return true;
+        }
+      }
+
+      // Diagonali (Alfiere / Regina)
+      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+        let r = tr + dr, c = tc + dc;
+        while (inB(r, c)) {
+          const p = b[r][c];
+          if (p) {
+            if (p === byColor + "B" || p === byColor + "Q") return true;
+            break;
+          }
+          r += dr; c += dc;
+        }
+      }
+
+      // Ortogonali (Torre / Regina)
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        let r = tr + dr, c = tc + dc;
+        while (inB(r, c)) {
+          const p = b[r][c];
+          if (p) {
+            if (p === byColor + "R" || p === byColor + "Q") return true;
+            break;
+          }
+          r += dr; c += dc;
+        }
+      }
+
+      return false;
+    }
+
+    function getLegalMovesForSquare(b, sq) {
+      const { r, c } = sqToRC(sq);
+      const piece = b[r][c];
+      if (!piece) return [];
+      const color = piece[0];
+      const opp = color === "w" ? "b" : "w";
+      const type = piece[1];
+      const inB = (nr, nc) => nr >= 0 && nr < 8 && nc >= 0 && nc < 8;
+      const candidates = [];
+
+      if (type === "P") {
+        const dir = color === "w" ? -1 : 1;
+        const startRow = color === "w" ? 6 : 1;
+        if (inB(r + dir, c) && !b[r + dir][c]) {
+          candidates.push([r + dir, c]);
+          if (r === startRow && !b[r + 2 * dir][c]) candidates.push([r + 2 * dir, c]);
+        }
+        for (const dc of [-1, 1]) {
+          const nr = r + dir, nc = c + dc;
+          if (inB(nr, nc) && b[nr][nc] && b[nr][nc][0] === opp) candidates.push([nr, nc]);
+        }
+      } else if (type === "N") {
+        [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => {
+          const nr = r + dr, nc = c + dc;
+          if (inB(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === opp)) candidates.push([nr, nc]);
+        });
+      } else if (type === "K") {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = r + dr, nc = c + dc;
+            if (inB(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === opp)) candidates.push([nr, nc]);
+          }
+        }
+      } else {
+        const dirs = [];
+        if (type === "B" || type === "Q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        if (type === "R" || type === "Q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        dirs.forEach(([dr, dc]) => {
+          let nr = r + dr, nc = c + dc;
+          while (inB(nr, nc)) {
+            if (!b[nr][nc]) {
+              candidates.push([nr, nc]);
+            } else {
+              if (b[nr][nc][0] === opp) candidates.push([nr, nc]);
+              break;
+            }
+            nr += dr; nc += dc;
+          }
+        });
+      }
+
+      // Filtra le mosse che lascerebbero il proprio Re sotto scacco
+      const legal = [];
+      for (const [nr, nc] of candidates) {
+        const copy = cloneChessBoard(b);
+        copy[nr][nc] = copy[r][c];
+        copy[r][c] = null;
+        const king = findKingRC(copy, color);
+        if (!king || !isSquareAttacked(copy, king.r, king.c, opp)) {
+          legal.push(rcToSq(nr, nc));
+        }
+      }
+      return legal;
+    }
+
+    function clearChessTimers() {
+      if (chessReplyTimeout) { clearTimeout(chessReplyTimeout); chessReplyTimeout = null; }
+      if (chessFlashTimeout) { clearTimeout(chessFlashTimeout); chessFlashTimeout = null; }
+    }
+
+    function initChessGame() {
+      clearChessTimers();
+      chessState = {
+        board: createChessBoardFromMap(CHESS_PUZZLE_1.initialPieces),
+        step: 0,
+        selected: null,
+        legalTargets: [],
+        lastMove: { from: CHESS_PUZZLE_1.lastOpponentMove.from, to: CHESS_PUZZLE_1.lastOpponentMove.to },
+        wrongSq: null,
+        locked: false,
+        finished: false,
+        startTs: roomData.gameStartTs || Date.now(),
+        history: [{ text: CHESS_PUZZLE_1.lastOpponentMove.san, good: false }]
+      };
+      document.getElementById("chess-feedback").textContent = "";
+      renderChessDOM();
+    }
+
+    function applyBoardMove(b, fromSq, toSq) {
+      const f = sqToRC(fromSq), t = sqToRC(toSq);
+      b[t.r][t.c] = b[f.r][f.c];
+      b[f.r][f.c] = null;
+    }
+
+    function renderChessDOM() {
+      if (!chessState) return;
+      const boardEl = document.getElementById("chess-board");
+      boardEl.innerHTML = "";
+
+      const wk = findKingRC(chessState.board, "w");
+      const whiteInCheckSq = wk && isSquareAttacked(chessState.board, wk.r, wk.c, "b") ? rcToSq(wk.r, wk.c) : null;
+      const bk = findKingRC(chessState.board, "b");
+      const blackInCheckSq = bk && isSquareAttacked(chessState.board, bk.r, bk.c, "w") ? rcToSq(bk.r, bk.c) : null;
+
+      // Orientamento Nero: top->bottom rank 1..8 (r = 7..0), left->right file h..a (c = 7..0)
+      for (let visR = 0; visR < 8; visR++) {
+        const r = 7 - visR;
+        for (let visC = 0; visC < 8; visC++) {
+          const c = 7 - visC;
+          const sq = rcToSq(r, c);
+          const piece = chessState.board[r][c];
+          const isLight = (r + c) % 2 === 0;
+          const isLast = chessState.lastMove && (chessState.lastMove.from === sq || chessState.lastMove.to === sq);
+          const isSelected = chessState.selected === sq;
+          const isTarget = chessState.legalTargets.includes(sq);
+          const isCheck = sq === whiteInCheckSq || sq === blackInCheckSq;
+          const isWrong = chessState.wrongSq === sq;
+
+          const cell = document.createElement("div");
+          cell.className = `chess-sq ${isLight ? "light" : "dark"}${isLast ? " last-move" : ""}${isSelected ? " selected" : ""}${isCheck ? " in-check" : ""}${isWrong ? " wrong-flash" : ""}`;
+          cell.onclick = () => onChessSquareClick(sq);
+
+          if (visR === 7) {
+            const fLbl = document.createElement("span");
+            fLbl.className = "chess-coord file";
+            fLbl.textContent = "abcdefgh"[c];
+            cell.appendChild(fLbl);
+          }
+          if (visC === 7) {
+            const rLbl = document.createElement("span");
+            rLbl.className = "chess-coord rank";
+            rLbl.textContent = String(8 - r);
+            cell.appendChild(rLbl);
+          }
+
+          if (piece) {
+            cell.insertAdjacentHTML("beforeend", getChessPieceSvg(piece));
+          }
+
+          if (isTarget) {
+            const marker = document.createElement("div");
+            marker.className = piece ? "chess-capture-ring" : "chess-dot";
+            cell.appendChild(marker);
+          }
+
+          boardEl.appendChild(cell);
+        }
+      }
+
+      const strip = document.getElementById("chess-moves-strip");
+      strip.innerHTML = chessState.history.map(h =>
+        `<span class="chess-move-pill ${h.good ? 'good' : ''}">${h.text}</span>`
+      ).join("");
+
+      const total = CHESS_PUZZLE_1.solution.length;
+      const statusEl = document.getElementById("chess-status");
+      if (chessState.finished) {
+        const elapsed = ((Date.now() - chessState.startTs) / 1000).toFixed(1);
+        statusEl.textContent = isTestMode
+          ? `Scacco Matto! Problema completato in ${elapsed}s (Modalità Test)`
+          : "Scacco Matto! Risultato inviato.";
+      } else if (chessState.locked) {
+        statusEl.textContent = "Ottima mossa! Risposta del Bianco...";
+      } else {
+        statusEl.textContent = `Mossa del Nero (${chessState.step + 1} / ${total})`;
+      }
+    }
+
+    function onChessSquareClick(sq) {
+      if (!chessState || chessState.locked || chessState.finished) return;
+      if (roomData.gameEndTs && Date.now() >= roomData.gameEndTs) return;
+
+      const { r, c } = sqToRC(sq);
+      const piece = chessState.board[r][c];
+      const fb = document.getElementById("chess-feedback");
+
+      if (chessState.selected) {
+        if (sq === chessState.selected) {
+          chessState.selected = null;
+          chessState.legalTargets = [];
+          renderChessDOM();
+          return;
+        }
+        if (chessState.legalTargets.includes(sq)) {
+          const from = chessState.selected;
+          const to = sq;
+          const expected = CHESS_PUZZLE_1.solution[chessState.step];
+
+          if (from === expected.playerFrom && to === expected.playerTo) {
+            applyBoardMove(chessState.board, from, to);
+            chessState.lastMove = { from, to };
+            chessState.selected = null;
+            chessState.legalTargets = [];
+            chessState.wrongSq = null;
+            chessState.history.push({ text: `${expected.playerSan} ✓`, good: true });
+            chessState.step += 1;
+
+            if (chessState.step >= CHESS_PUZZLE_1.solution.length) {
+              chessState.finished = true;
+              fb.style.color = "#81c784";
+              fb.textContent = "Scacco Matto! Sequenza completata!";
+              renderChessDOM();
+              saveChessProgress();
+            } else {
+              chessState.locked = true;
+              fb.style.color = "#81c784";
+              fb.textContent = "Mossa esatta!";
+              renderChessDOM();
+              saveChessProgress();
+              chessReplyTimeout = setTimeout(() => {
+                if (!chessState) return;
+                applyBoardMove(chessState.board, expected.replyFrom, expected.replyTo);
+                chessState.lastMove = { from: expected.replyFrom, to: expected.replyTo };
+                chessState.history.push({ text: expected.replySan, good: false });
+                chessState.locked = false;
+                fb.textContent = "";
+                renderChessDOM();
+              }, 480);
+            }
+          } else {
+            chessState.selected = null;
+            chessState.legalTargets = [];
+            chessState.wrongSq = to;
+            fb.style.color = "#ef9a9a";
+            fb.textContent = "Mossa non corretta! Cerca lo scacco matto forzato.";
+            renderChessDOM();
+            if (chessFlashTimeout) clearTimeout(chessFlashTimeout);
+            chessFlashTimeout = setTimeout(() => {
+              if (!chessState) return;
+              chessState.wrongSq = null;
+              renderChessDOM();
+            }, 550);
+          }
+          return;
+        }
+      }
+
+      if (piece && piece[0] === "b") {
+        chessState.selected = sq;
+        chessState.legalTargets = getLegalMovesForSquare(chessState.board, sq);
+        fb.textContent = "";
+        renderChessDOM();
+      } else {
+        chessState.selected = null;
+        chessState.legalTargets = [];
+        renderChessDOM();
+      }
+    }
+
+    async function saveChessProgress() {
+      if (session.role !== "player" || !chessState) return;
+      const total = CHESS_PUZZLE_1.solution.length;
+      const step = chessState.step;
+      const completed = chessState.finished;
+      const timeMs = Date.now() - chessState.startTs;
+
+      if (isTestMode) {
+        if (completed) {
+          document.getElementById("chess-status").textContent =
+            `Scacco Matto! Completato in ${(timeMs / 1000).toFixed(1)}s (Modalità Test)`;
+        }
+        return;
+      }
+
+      await set(ref(db, `rooms/${session.roomCode}/gameScores/${session.playerId}`), {
+        progress: step,
+        progressLabel: `${step}/${total} mosse`,
+        completed,
+        timeMs: completed ? timeMs : 9999999
+      });
+      if (completed) {
+        await addLog(`${session.name} ha dato Scacco Matto in ${(timeMs / 1000).toFixed(1)}s!`);
       }
     }
 
@@ -1729,7 +2420,9 @@
       if (roomData.gameEndTs) {
         timerEl.classList.remove("hidden");
         startCountdown("game-timer", roomData.gameEndTs, () => {
-          if (session.role === "player" && !puzzleFinished) checkPuzzleProgress();
+          if (session.role !== "player") return;
+          if (game.id === "game_1" && !puzzleFinished) checkPuzzleProgress();
+          if (game.id === "game_2" && chessState && !chessState.finished) saveChessProgress();
         });
       } else {
         if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
@@ -1737,12 +2430,18 @@
       }
 
       const isActivePlayer = session.role === "player" && players[session.playerId]?.alive;
-      document.getElementById("puzzle-player-area").classList.toggle("hidden", !isActivePlayer);
-      document.getElementById("puzzle-spectator-msg").classList.toggle("hidden", isActivePlayer);
+      document.getElementById("puzzle-player-area").classList.toggle("hidden", !(isActivePlayer && game.id === "game_1"));
+      document.getElementById("chess-player-area").classList.toggle("hidden", !(isActivePlayer && game.id === "game_2"));
 
-      if (isActivePlayer && puzzleInitializedForRound !== roomData.gameStartTs) {
-        puzzleInitializedForRound = roomData.gameStartTs;
-        initPuzzle();
+      const specEl = document.getElementById("puzzle-spectator-msg");
+      specEl.classList.toggle("hidden", isActivePlayer);
+      if (!isActivePlayer) specEl.textContent = `I giocatori stanno affrontando ${game.title}...`;
+
+      const roundKey = `${game.id}_${roomData.gameStartTs}`;
+      if (isActivePlayer && puzzleInitializedForRound !== roundKey) {
+        puzzleInitializedForRound = roundKey;
+        if (game.id === "game_1") initPuzzle();
+        else if (game.id === "game_2") initChessGame();
       }
     }
 
@@ -1754,7 +2453,9 @@
       const res = roomData.lastGameResults;
       if (!res) return;
 
-      document.getElementById("results-summary").textContent = res.note || "Classifica del Gioco 1:";
+      const game = getActiveGame();
+      document.getElementById("results-title").textContent = `Esito — ${game.title}`;
+      document.getElementById("results-summary").textContent = res.note || `Classifica di ${game.title}:`;
       const order = res.ranking || [];
       const winners = res.winners || [];
 
@@ -1762,8 +2463,10 @@
         const p = players[id];
         if (!p) return "";
         const isWin = winners.includes(id);
-        const sc = (roomData.gameScores && roomData.gameScores[id]) || { cells: 0, completed: false };
-        const stat = sc.completed ? `${(sc.timeMs / 1000).toFixed(1)}s` : `${sc.cells}/42 caselle`;
+        const sc = (roomData.gameScores && roomData.gameScores[id]) || { cells: 0, progress: 0, completed: false };
+        const stat = sc.completed
+          ? `${(sc.timeMs / 1000).toFixed(1)}s`
+          : (sc.progressLabel || `${sc.cells || 0}/42 caselle`);
         return `<li class="player-item ${isWin ? 'ready' : ''}">
           <span><strong>#${idx + 1} ${p.name}</strong> <small style="color:#cbbba0;">(${stat})</small></span>
           <span class="status-pill ${isWin ? 'pill-ready' : 'pill-dead'}">${isWin ? 'Salvo' : 'Sconfitto'}</span>
@@ -1895,11 +2598,25 @@
 
       const ctrl = document.getElementById("admin-phase-controls");
       if (phase === "prep") {
-        ctrl.innerHTML = `<button class="btn-gold" onclick="adminStartEnigma()">Avvia Enigma 1 (90 sec — Risposta: 119)</button>`;
+        const prevEn = document.getElementById("admin-enigma-select")?.value;
+        const defaultEn = ENIGMA_CATALOG.find(e => e.turn === (roomData.turn || 1))?.id || ENIGMA_CATALOG[0].id;
+        const selEn = prevEn || defaultEn;
+        const enOpts = ENIGMA_CATALOG.map(e =>
+          `<option value="${e.id}" ${e.id === selEn ? "selected" : ""}>${e.title} (${e.durationSec}s — Risp: ${e.answer})</option>`
+        ).join("");
+        ctrl.innerHTML = `<select id="admin-enigma-select" style="margin-bottom:8px;">${enOpts}</select>
+          <button class="btn-gold" onclick="adminStartSelectedEnigma()">Avvia Enigma Selezionato</button>`;
       } else if (phase === "enigma") {
-        ctrl.innerHTML = `<button class="btn-gold" onclick="adminStartGame1()">Avvia Gioco 1: Mosaico 7×6</button>`;
+        const prevSel = document.getElementById("admin-game-select")?.value;
+        const defaultGame = GAME_CATALOG.find(g => g.turn === (roomData.turn || 1))?.id || GAME_CATALOG[0].id;
+        const selectedId = prevSel || defaultGame;
+        const opts = GAME_CATALOG.map(g =>
+          `<option value="${g.id}" ${g.id === selectedId ? "selected" : ""}>${g.title}</option>`
+        ).join("");
+        ctrl.innerHTML = `<select id="admin-game-select" style="margin-bottom:8px;">${opts}</select>
+          <button class="btn-gold" onclick="adminStartSelectedGame()">Avvia Gioco Selezionato</button>`;
       } else if (phase === "game") {
-        ctrl.innerHTML = `<button class="btn-crimson" onclick="adminFinishGame1()">Termina Gioco 1 e Calcola Classifica</button>`;
+        ctrl.innerHTML = `<button class="btn-crimson" onclick="adminFinishGame1()">Termina ${getActiveGame().title} e Calcola Classifica</button>`;
       } else if (phase === "results") {
         const applied = roomData.lastGameResults?.revelationsApplied;
         ctrl.innerHTML = !applied
@@ -1943,7 +2660,7 @@
     };
 
     window.adminInitGameAndStartTurn1 = async function() {
-      const updates = { phase: "prep", turn: 1, bets: null, enigmaSolved: null, gameScores: null, lastGameResults: null };
+      const updates = { phase: "prep", turn: 1, bets: null, enigmaSolved: null, enigmaAttempts: null, gameScores: null, lastGameResults: null };
       Object.entries(roomData.players || {}).forEach(([id, p]) => {
         updates[`players/${id}/code`] = generateSecretCode(p.characterId === "p4");
         updates[`players/${id}/revealedIndices`] = [];
@@ -1955,22 +2672,40 @@
       await addLog("Turno 1 avviato! I codici segreti sono stati distribuiti.");
     };
 
-    window.adminStartEnigma = async function() {
+    window.adminStartSelectedEnigma = async function() {
+      const sel = document.getElementById("admin-enigma-select");
+      await adminStartEnigma(sel ? sel.value : "enigma_1");
+    };
+
+    window.adminStartEnigma = async function(enigmaId = "enigma_1") {
+      const enigma = ENIGMA_CATALOG.find(e => e.id === enigmaId) || ENIGMA_CATALOG[0];
       await update(ref(db, `rooms/${session.roomCode}`), {
         phase: "enigma",
+        enigmaId: enigma.id,
         enigmaSolved: null,
-        enigmaEndTs: Date.now() + 90 * 1000
+        enigmaAttempts: null,
+        enigmaEndTs: Date.now() + (enigma.durationSec || 90) * 1000
       });
     };
 
-    window.adminStartGame1 = async function() {
+    window.adminStartSelectedGame = async function() {
+      const sel = document.getElementById("admin-game-select");
+      await adminStartGame(sel ? sel.value : "game_1");
+    };
+
+    window.adminStartGame = async function(gameId = "game_1") {
       const now = Date.now();
       await update(ref(db, `rooms/${session.roomCode}`), {
         phase: "game",
+        gameId,
         gameScores: null,
         gameStartTs: now,
         gameEndTs: null
       });
+    };
+
+    window.adminStartGame1 = async function() {
+      await adminStartGame("game_1");
     };
 
     window.adminFinishGame1 = async function() {
@@ -1978,13 +2713,15 @@
       const scores = roomData.gameScores || {};
       const aliveIds = Object.keys(players).filter(id => players[id].alive);
 
-      // Ordina: prima chi ha completato (minor tempo), poi per numero di caselle. Beatrice vince i pareggi.
+      // Ordina: prima chi ha completato (minor tempo), poi per avanzamento. Beatrice vince i pareggi.
       aliveIds.sort((a, b) => {
-        const sa = scores[a] || { cells: 0, completed: false, timeMs: 9999999 };
-        const sb = scores[b] || { cells: 0, completed: false, timeMs: 9999999 };
+        const sa = scores[a] || { progress: 0, cells: 0, completed: false, timeMs: 9999999 };
+        const sb = scores[b] || { progress: 0, cells: 0, completed: false, timeMs: 9999999 };
         if (sa.completed !== sb.completed) return sa.completed ? -1 : 1;
         if (sa.completed && sa.timeMs !== sb.timeMs) return sa.timeMs - sb.timeMs;
-        if (sa.cells !== sb.cells) return sb.cells - sa.cells;
+        const pa = sa.progress ?? sa.cells ?? 0;
+        const pb = sb.progress ?? sb.cells ?? 0;
+        if (pa !== pb) return pb - pa;
         // Pareggio: Lady Beatrice (p8) vince in automatico
         if (players[a].characterId === "p8") return -1;
         if (players[b].characterId === "p8") return 1;
@@ -2070,6 +2807,7 @@
         turn: (roomData.turn || 1) + 1,
         bets: null,
         enigmaSolved: null,
+        enigmaAttempts: null,
         gameScores: null,
         lastGameResults: null
       });
@@ -2188,6 +2926,7 @@
     window.openDevCatalog = function() {
       if (!devModeUnlocked) return;
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      clearChessTimers();
       isTestMode = true;
       activeTestConfig = null;
       document.getElementById("session-info").textContent = "Modalità Test (Sandbox)";
@@ -2209,7 +2948,7 @@
         <div class="catalog-item">
           <div class="catalog-item-head">
             <strong style="color:var(--gold); font-family:'Cinzel',serif; font-size:0.9rem;">${e.title}</strong>
-            <span class="status-pill pill-wait">${e.durationSec}s • Risp: ${e.answer}</span>
+            <span class="status-pill pill-wait">${e.durationSec}s • max ${e.maxAttempts || 1} tent. • Risp: ${e.answer}</span>
           </div>
           <div class="catalog-actions">
             <button class="btn-gold btn-sm" onclick="testStartEnigma('${e.id}', true)">Test (${e.durationSec}s)</button>
@@ -2241,7 +2980,7 @@
       puzzleInitializedForRound = null;
       document.getElementById("session-info").textContent = `Test: ${game.title}`;
       document.getElementById("test-mode-label").textContent = `Sandbox • ${game.title}`;
-      document.getElementById("btn-test-solution").classList.add("hidden");
+      document.getElementById("btn-test-solution").classList.toggle("hidden", game.id !== "game_2");
       renderGame(roomData.players);
     };
 
@@ -2258,10 +2997,12 @@
         enigmaId: enigma.id,
         enigmaEndTs: timed ? now + (enigma.durationSec || 90) * 1000 : null,
         enigmaSolved: {},
+        enigmaAttempts: {},
         players: {
           dev_player: { name: "Sviluppatore", characterId: "p7", alive: true, online: true, enigmaStep: 0, code: "123AB", revealedIndices: [], abilityUses: 0 }
         }
       };
+      lastRenderedEnigmaKey = null;
       document.getElementById("enigma-answer").value = "";
       document.getElementById("enigma-feedback").textContent = "";
       document.getElementById("session-info").textContent = `Test: ${enigma.title}`;
@@ -2271,7 +3012,13 @@
     };
 
     window.devRevealSolution = function() {
-      if (!isTestMode) return;
+      if (!isTestMode || !activeTestConfig) return;
+      if (activeTestConfig.kind === "game" && activeTestConfig.id === "game_2") {
+        const fb = document.getElementById("chess-feedback");
+        fb.style.color = "var(--gold)";
+        fb.textContent = "Soluzione: 1. Ng3+ (h5→g3) • 2. Rh1+ (h6→h1) • 3. Rxf1# (h1→f1)";
+        return;
+      }
       const enigma = getActiveEnigma();
       const fb = document.getElementById("enigma-feedback");
       fb.style.color = "var(--gold)";
@@ -2289,6 +3036,7 @@
 
     window.exitTestMode = function() {
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      clearChessTimers();
       isTestMode = false;
       activeTestConfig = null;
       session = null;
