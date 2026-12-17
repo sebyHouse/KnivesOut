@@ -30,11 +30,15 @@ Documento di contesto per riprendere lo sviluppo di una web app multiplayer in t
   - `img/busta.jpg` — Busta chiusa con sigillo "M".
   - `img/notaio.jpg` — Notaio Percival Moreland alla scrivania che legge il testamento.
   - `img/teca.jpg` — Teca illustrata di Lord Montclair (Gioco 6).
-  - `img/studio360.jpg` & `img/studio360_no_lente.jpg` — Foto panoramiche equirettangolari 360° dello Studio di Lord Montclair (stato iniziale e dopo raccolta lente, con fallback silenzioso).
+  - `img/studio360.jpg`, `img/studio360_no_lente.jpg` & `img/studio360_con_fascio.jpg` — Foto panoramiche equirettangolari 360° dello Studio di Lord Montclair (stato iniziale, dopo raccolta lente e con fascio di luce rifratto dal lampadario, con fallback silenzioso).
   - `img/scrivania_con_lente.jpg` & `img/scrivania_senza_lente.jpg` — Zoom interattivo verticale `9:16` della Scrivania (busta sigillata + lente raccoglibile).
   - `img/mappa_mondo_1905.jpg` — Mappa equirettangolare d'epoca (senza etichetta Falkland) applicata al Globo 3D del Mappamondo (con fallback procedurale automatico).
   - `img/cassetto_chiuso.jpg`, `img/cassetto_serratura.jpg`, `img/cassetto_con_cavallino.jpg` & `img/cassetto_vuoto.jpg` — Flusso zoom verticale `9:16` in 2 passaggi del Mobile con Cassetto (mobile chiuso → macro serratura d'ottone → cassetto aperto con raccolta Cavallino di legno).
-  - `img/camino_acceso.jpg` & `img/camino_con_lancetta.jpg` — Zoom interattivo verticale `9:16` del Camino (combustione Cavallino di legno + raccolta Lancetta d'ottone tra le ceneri).
+  - `img/camino_acceso.jpg` & `img/camino_con_lancetta.jpg` — Zoom interattivo verticale `9:16` del Camino (combustione Cavallino di legno con conferma + raccolta Lancetta d'ottone tra le ceneri).
+  - `img/libreria_chiusa.jpg`, `img/libreria_con_prisma.jpg` & `img/libreria_vuota.jpg` — Zoom verticale `9:16` della Libreria (13 enciclopedie cliccabili sui 4 scaffali con supporto lente `2.5×` → sequenza `III - IX - VI - IV - X` → raccolta Prisma di cristallo 💎).
+  - `img/lampadario_vuoto.jpg` & `img/lampadario_con_prisma.jpg` — Zoom verticale `9:16` del Lampadario (incastro triangolare in ottone per il Prisma di cristallo → attiva il fascio di luce nella stanza 360°).
+  - `img/quadro_paesaggio.jpg` & `img/quadro_paesaggio_illuminato.jpg` — Zoom verticale `9:16` dell'Incisione del Paesaggio sopra il mappamondo (con supporto lente `2.5×`; illuminata dal prisma rivela `17 APRILE 1740 — 15:45`).
+  - `img/pendolo_quadrante.jpg`, `img/pendolo_sportello_chiave.jpg` & `img/pendolo_sportello_vuoto.jpg` — Zoom verticale `9:16` dell'Orologio a Pendolo (inserimento lancetta delle ore, regolazione manuale ore/minuti + data `17 APRILE 1740`, apertura sportello inferiore e raccolta Chiave dello Studio 🔑).
   - `img/quadro_charles.jpg`, `img/quadro_clara_ovale.jpg`, `img/quadro_eleanor.jpg`, `img/quadro_alistair.jpg`, `img/quadro_edward.jpg` — I 5 ritratti verticali `9:16` in ordine cronologico (`1742`, `1765`, `1788`, `1815`, `1848`) con lente d'ingrandimento dinamica `2.5×` che rivela i numeri romani nascosti (`III - IX - VI - IV - X`).
   - `img/p1.jpg` ... `img/p12.jpg` — Ritratti dei 12 personaggi.
 
@@ -108,6 +112,9 @@ Documento di contesto per riprendere lo sviluppo di una web app multiplayer in t
 ---
 
 ## 6. Prossimi Passi (Da Progettare & Sviluppare)
-- [x] **Implementazione completa su `index.html`:** Struttura/Lobby/Abilità, Libreria 55 Enigmi + `usedEnigmaIds`, Controllo Avvio Regia a 2 step (`gameStarted` / `enigmaStarted`), tutti i **13 minigiochi competitivi** (`game_1`–`game_6`, `g7`–`g13`), e la **Stanza 360° (`#view-final-room`)** in Three.js con giroscopio, drag/tastiera, **14 hotspot interattivi**, **Inventario persistente + toast**, schermate zoom verticali `9:16` mobile-first, calibrazione coordinate live in Sandbox, **Catena 1 completa** (`scrivania` → `mappamondo` 3D → `cassetto` 2-step → `camino` con flash 0.6s e Lancetta d'ottone) e **i 5 Ritratti** con lente circolare dinamica `2.5×` che rivela i numeri romani nascosti (`III - IX - VI - IV - X`).
-- [ ] **Catene Successive Enigma Finale & Logica Sprint Finale:** inserire l'enigma dell'Orologio a Pendolo (uso Lancetta d'ottone) e dei restanti hotspot dello Studio 360°, più la gestione duale finalisti/non-finalisti, penalità 1 min/step, sospensione Enigma Finale e countdown 10s ogni 2m30s.
+- [x] **Implementazione completa su `index.html`:** Struttura/Lobby/Abilità, Libreria 55 Enigmi + `usedEnigmaIds`, Controllo Avvio Regia a 2 step (`gameStarted` / `enigmaStarted`), tutti i **13 minigiochi competitivi** (`game_1`–`game_6`, `g7`–`g13`), e l'**intera Stanza 360° — *Lo Studio di Lord Montclair* (`#view-final-room`)** in Three.js con giroscopio, drag/tastiera, **14 hotspot interattivi**, **Inventario persistente + toast**, schermate zoom verticali `9:16` con **hitbox 100% invisibili a riposo**, calibrazione coordinate live in Sandbox, **lente circolare `2.5×` riutilizzabile** e **tutto l'Enigma Finale completo dall'inizio alla fuga**:
+  - *Catena 1:* `scrivania` (lettera Falkland + Lente 🔍) → `mappamondo` 3D (Piccola Chiave 🗝️) → `cassetto` 2-step (Cavallino 🐴) → `camino` (conferma fuoco + Lancetta d'ottone 🕰️).
+  - *Catena 2:* `5 Ritratti` con lente `2.5×` (`III - IX - VI - IV - X`) → `libreria` (13 enciclopedie + Prisma di cristallo 💎) → `lampadario` (fascio 360°) → `quadro_paesaggio` illuminato (`17 APRILE 1740 — 15:45`).
+  - *Gran Finale:* `pendolo` (inserimento Lancetta d'ottone + regolazione manuale `15:45` / `3:45` e `17 APRILE 1740` → sportello inferiore con Chiave dello Studio 🔑) → `porta_pendolo` (apertura porta & schermata di vittoria).
+- [ ] **Logica Sprint Finale Multiplayer:** gestione duale finalisti/non-finalisti, penalità 1 min/step, sospensione Enigma Finale e countdown 10s ogni 2m30s.
 - [ ] **Eventi Preimpostati Regia & Strumenti di Emergenza (Override).**
