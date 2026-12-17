@@ -11706,6 +11706,168 @@
       };
 
       gs.onPointerDown = e => {
+        if (!globeMiniState || !e.isPrimary) return;
+        e.preventDefault();
+        gs.drag = { id: e.pointerId, lastX: e.clientX };
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      };
+      gs.onPointerMove = e => {
+        if (!globeMiniState || !gs.drag || e.pointerId !== gs.drag.id) return;
+        e.preventDefault();
+        const dx = e.clientX - gs.drag.lastX;
+        gs.drag.lastX = e.clientX;
+        // Trascinare a destra fa ruotare il globo verso destra -> diminuisce la longitudine (porta l'Ovest al centro)
+        gs.lon -= dx * 0.48;
+        while (gs.lon > 180) gs.lon -= 360;
+        while (gs.lon < -180) gs.lon += 360;
+        updateCoordsLabel();
+      };
+      gs.onPointerUp = e => {
+        if (gs.drag && e.pointerId === gs.drag.id) gs.drag = null;
+      };
+
+      globeMiniState = gs;
+      updateCoordsLabel();
+
+      window.addEventListener("resize", gs.onResize);
+      canvas.addEventListener("pointerdown", gs.onPointerDown);
+      canvas.addEventListener("pointermove", gs.onPointerMove);
+      canvas.addEventListener("pointerup", gs.onPointerUp);
+      canvas.addEventListener("pointercancel", gs.onPointerUp);
+
+      function animateGlobe() {
+        if (!globeMiniState) return;
+        // Allinea la longitudine corrente sotto la puntina (+Z)
+        globeMesh.rotation.y = THREE.MathUtils.degToRad(-90 - gs.lon);
+
+        // Decadimento morbido animazione pressione puntina
+        if (gs.pinPress > 0.002) gs.pinPress *= 0.84;
+        else gs.pinPress = 0;
+
+        const latRad = THREE.MathUtils.degToRad(gs.lat);
+        normVec.set(0, Math.sin(latRad), Math.cos(latRad)).normalize();
+        const pinDist = gs.archR - gs.pinPress * 0.11;
+        pinGroup.position.copy(normVec).multiplyScalar(pinDist);
+        pinGroup.quaternion.setFromUnitVectors(upVec, normVec);
+
+        // Camera segue dolcemente la latitudine così anche l'emisfero australe è ben visibile
+        const targetCamY = Math.sin(latRad) * 1.35 + 0.12;
+        gs.camY += (targetCamY - gs.camY) * 0.12;
+        const camDist = 4.45;
+        const camZ = Math.sqrt(Math.max(4.0, camDist * camDist - gs.camY * gs.camY));
+        camera.position.set(0, gs.camY, camZ);
+        camera.lookAt(0, 0.06, 0);
+
+        renderer.render(scene, camera);
+        gs.animFrame = requestAnimationFrame(animateGlobe);
+      }
+      gs.animFrame = requestAnimationFrame(animateGlobe);
+    }
+
+    window.onGlobeLatSliderChange = function(val) {
+      if (!globeMiniState) return;
+      globeMiniState.lat = Math.max(-90, Math.min(90, parseFloat(val) || 0));
+      const badge = document.getElementById("globe-coords-badge");
+      if (badge) badge.textContent = formatGlobeCoords(globeMiniState.lat, globeMiniState.lon);
+    };
+
+    window.pressGlobePin = function() {
+      if (!globeMiniState || !finalRoomState) return;
+      globeMiniState.pinPress = 1.0;
+      const fb = document.getElementById("globe-feedback");
+      const { lat, lon } = globeMiniState;
+
+      // Tolleranza sulle Isole Falkland: lat [-58°, -45°], lon [-66°, -52°]
+      const hitFalklands = (lat >= -58 && lat <= -45) && (lon >= -66 && lon <= -52);
+      if (hitFalklands) {
+        if (!finalRoomState.globeUnlocked) {
+          finalRoomState.globeUnlocked = true;
+          markFinalHotspotExamined("mappamondo", true);
+          syncFinalRoomProgressToFirebase();
+          showFinalRoomToast("Click! Si è aperto un cassettino segreto nel mappamondo!");
+        }
+        if (fb) {
+          fb.style.color = "#8fd1a6";
+          fb.textContent = "Click! Il meccanismo delle Isole Falkland è scattato!";
+        }
+        renderGlobeSecretBox();
+      } else {
+        if (fb) {
+          fb.style.color = "#e58e7c";
+          fb.textContent = "Nessun meccanismo scatta in questo punto...";
+        }
+      }
+    };
+
+    window.collectGlobeSmallKey = function() {
+      if (!finalRoomState || !finalRoomState.globeUnlocked || finalRoomState.hasSmallKey) return;
+      finalRoomState.hasSmallKey = true;
+      syncFinalRoomProgressToFirebase();
+      renderFinalRoomInventory();
+      renderGlobeSecretBox();
+      showFinalRoomToast("Hai raccolto: 🗝️ Piccola Chiave d'ottone");
+    };
+
+    // ---------------------------------------------------------
+    // INTERAZIONE C: MOBILE CON CASSETTO (HITBOX INVISIBILI)
+    // ---------------------------------------------------------
+    function renderDrawerHotspotView() {
+      if (!finalRoomState) return;
+      const area = document.getElementById("fhm-interactive-area");
+
+      if (finalRoomState.drawerUnlocked) {
+        const hasHorseInside = !finalRoomState.hasWoodenHorse && !finalRoomState.horseBurned;
+        const imgSrc = hasHorseInside ? "img/cassetto_con_cavallino.jpg" : "img/cassetto_vuoto.jpg";
+        const horseZoneHtml = hasHorseInside ? `
+          <button type="button" class="desk-zone" style="left:42%; top:43%; width:30%; height:15%;" onclick="collectDrawerHorse()" aria-label="Cavallino di legno"></button>
+        ` : "";
+
+        area.innerHTML = `
+          <div class="desk-stage">
+            <img class="desk-img" src="${imgSrc}" alt="Il Cassetto Aperto di Lord Montclair" />
+            ${horseZoneHtml}
+          </div>
+        `;
+        return;
+      }
+
+      // Passaggio 1: Vista Mobile Chiuso
+      if (finalRoomState.drawerViewMode !== "lock") {
+        area.innerHTML = `
+          <div class="desk-stage">
+            <img class="desk-img" src="img/cassetto_chiuso.jpg" alt="Il Mobile con Cassetto chiuso" />
+            <button type="button" class="desk-zone" style="left:12%; top:18%; width:76%; height:26%;" onclick="openDrawerLockZoom()" aria-label="Cassetto superiore"></button>
+          </div>
+        `;
+        return;
+      }
+
+      // Passaggio 2: Vista Zoom Macro Serratura (hitbox 100% invisibile)
+      area.innerHTML = `
+        <div class="desk-stage">
+          <img class="desk-img" src="img/cassetto_serratura.jpg" alt="Primo piano della serratura in ottone" />
+          <button type="button" class="desk-zone" style="left:25%; top:34%; width:50%; height:32%;" onclick="interactDrawerKeyhole()" aria-label="Serratura in ottone"></button>
+        </div>
+        <div style="display:flex; justify-content:center; margin-top:8px;">
+          <button type="button" class="btn-outline btn-sm" style="padding:8px 16px;" onclick="backToClosedDrawer()">← Indietro</button>
+        </div>
+      `;
+    }
+
+    window.openDrawerLockZoom = function() {
+      if (!finalRoomState || finalRoomState.drawerUnlocked) return;
+      finalRoomState.drawerViewMode = "lock";
+      renderDrawerHotspotView();
+    };
+
+    window.backToClosedDrawer = function() {
+      if (!finalRoomState || finalRoomState.drawerUnlocked) return;
+      finalRoomState.drawerViewMode = "closed";
+      renderDrawerHotspotView();
+    };
+
     window.interactDrawerKeyhole = function() {
       if (!finalRoomState || finalRoomState.drawerUnlocked) return;
       if (finalRoomState.hasSmallKey && finalRoomState.selectedItem === "small_key") {
